@@ -31,7 +31,7 @@ export function LogoutButton() {
       type="button"
       onClick={handleLogout}
       disabled={busy}
-      className="rounded border border-[var(--border-hairline-strong)] px-2.5 py-1.5 text-[13px] font-medium text-[var(--ink-strong)] transition duration-200 hover:border-[var(--ink-strong)] hover:bg-[var(--surface-hover)] disabled:opacity-50"
+      className="whitespace-nowrap rounded border border-[var(--border-hairline-strong)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-strong)] transition duration-200 hover:border-[var(--ink-strong)] hover:bg-[var(--surface-hover)] disabled:opacity-50 sm:text-[13px]"
     >
       {busy ? "Logging out…" : "Log out"}
     </button>

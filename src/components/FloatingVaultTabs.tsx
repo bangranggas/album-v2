@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { DashboardTabs, type DashboardTabsProps } from "@/components/DashboardTabs";
+import { LockVaultButton } from "@/components/LockVaultButton";
 import { buildTabHref, type DashboardTab } from "@/lib/link-filters";
 
 const TABS: readonly { id: DashboardTab; label: string }[] = [
@@ -13,9 +14,8 @@ const TABS: readonly { id: DashboardTab; label: string }[] = [
 
 /**
  * Renders the inline Vault `Links` / `Albums` tabs and reveals a compact
- * floating tab switcher at the top of the viewport whenever the user scrolls
- * past the inline tabs, making it effortless to switch between Link Vault and
- * Album Vault without scrolling back up.
+ * floating bar at the top of the viewport whenever the user scrolls past the
+ * inline tabs, with quick tab switching and a `Lock now` button.
  */
 export function FloatingVaultTabs({
   active,
@@ -35,7 +35,6 @@ export function FloatingVaultTabs({
         const entry = entries[0];
         if (!entry) return;
 
-        // Show floating tabs only once the inline tabs have scrolled above the top edge.
         setFloating(!entry.isIntersecting && entry.boundingClientRect.top < 0);
       },
       { threshold: 0 },
@@ -64,7 +63,7 @@ export function FloatingVaultTabs({
 
       <div
         aria-hidden={!floating}
-        className={`fixed left-1/2 top-4 z-40 -translate-x-1/2 transition-all duration-200 ${
+        className={`fixed left-1/2 top-3 z-40 max-w-[calc(100vw-1rem)] -translate-x-1/2 transition-all duration-200 sm:top-4 ${
           floating
             ? "pointer-events-auto translate-y-0 opacity-100"
             : "pointer-events-none -translate-y-3 opacity-0"
@@ -72,7 +71,7 @@ export function FloatingVaultTabs({
       >
         <nav
           aria-label="Vault views"
-          className="flex items-center gap-1.5 rounded-full border border-[#62aef0]/30 bg-[#02093a]/95 p-1.5 text-white shadow-mockup backdrop-blur-md"
+          className="flex items-center gap-1 rounded-full border border-[#62aef0]/30 bg-[#02093a]/95 p-1 text-white shadow-mockup backdrop-blur-md sm:gap-1.5 sm:p-1.5"
         >
           <span className="hidden items-center gap-1.5 pl-2.5 pr-1 text-[11px] font-semibold tracking-wide text-[#62aef0] sm:inline-flex">
             <svg
@@ -101,7 +100,7 @@ export function FloatingVaultTabs({
                 href={buildTabHref(tab.id, basePath)}
                 tabIndex={floating ? undefined : -1}
                 aria-current={isActive ? "page" : undefined}
-                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition duration-200 ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition duration-200 sm:gap-2 sm:px-3.5 sm:text-sm ${
                   isActive
                     ? "bg-[#0075de] text-white"
                     : "text-white/75 hover:bg-white/10 hover:text-white"
@@ -110,7 +109,7 @@ export function FloatingVaultTabs({
                 <span>{tab.label}</span>
                 {count === undefined ? null : (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold leading-none ${
+                    className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none sm:px-2 ${
                       isActive
                         ? "bg-white/20 text-white"
                         : "bg-white/10 text-[#62aef0]"
@@ -122,6 +121,14 @@ export function FloatingVaultTabs({
               </Link>
             );
           })}
+
+          <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-white/15" />
+
+          <LockVaultButton
+            iconOnly
+            tabIndex={floating ? undefined : -1}
+            className="!bg-white/15 hover:!bg-[#f64932]"
+          />
         </nav>
       </div>
     </>

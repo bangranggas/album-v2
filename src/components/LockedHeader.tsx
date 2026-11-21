@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { LockVaultButton } from "@/components/LockVaultButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { callApi } from "@/lib/dashboard-api";
 
 function formatPasscodeRemaining(expiresAt: number, now: number): string {
   const remainingMs = expiresAt - now;
@@ -27,17 +26,13 @@ export interface LockedHeaderProps {
 }
 
 /**
- * The unified Midnight Ink (`#02093a`) dark island for the locked area,
- * matching the prototype: header, remaining passcode countdown, actions, and
- * nested Locked Domains panel inside one container.
+ * The unified Midnight Ink (`#02093a`) dark island for the locked area.
  */
 export function LockedHeader({
   expiresAt,
   serverNow,
   children,
 }: LockedHeaderProps) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState<number>(serverNow ?? 0);
 
@@ -49,25 +44,6 @@ export function LockedHeader({
 
     return () => clearInterval(id);
   }, [expiresAt]);
-
-  async function lockNow(): Promise<void> {
-    if (busy) return;
-
-    setBusy(true);
-    setError(null);
-
-    const result = await callApi("/api/locked/lock", "POST");
-
-    setBusy(false);
-
-    if (!result.ok && result.status !== 401) {
-      setError(result.message);
-      return;
-    }
-
-    router.push("/locked/unlock");
-    router.refresh();
-  }
 
   const badgeText =
     expiresAt !== undefined && now > 0
@@ -117,14 +93,7 @@ export function LockedHeader({
           >
             ← All links
           </Link>
-          <button
-            type="button"
-            onClick={lockNow}
-            disabled={busy}
-            className="rounded-lg bg-[#0075de] px-3.5 py-1.5 text-sm font-medium text-white transition duration-200 hover:bg-[#0063bd] disabled:opacity-60"
-          >
-            {busy ? "Locking…" : "Lock now"}
-          </button>
+          <LockVaultButton onError={setError} />
         </div>
       </header>
 

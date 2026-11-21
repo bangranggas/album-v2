@@ -44,8 +44,8 @@ export function NavLinks({ items }: { items: readonly NavItem[] }) {
               aria-current={active ? "page" : undefined}
               className={
                 active
-                  ? "rounded-lg bg-[var(--surface-ghost-cta)] px-3.5 py-2 text-sm font-medium text-[var(--color-cta-ghost-text)] transition duration-200"
-                  : "rounded-lg px-3.5 py-2 text-sm font-medium text-[var(--ink-nav)] transition duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
+                  ? "whitespace-nowrap rounded-lg bg-[var(--surface-ghost-cta)] px-3 py-1.5 text-[13px] font-medium text-[var(--color-cta-ghost-text)] transition duration-200 sm:px-3.5 sm:py-2 sm:text-sm"
+                  : "whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-medium text-[var(--ink-nav)] transition duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] sm:px-3.5 sm:py-2 sm:text-sm"
               }
             >
               {item.label}
