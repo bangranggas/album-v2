@@ -1,16 +1,18 @@
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
 import { DashboardTabs } from "@/components/DashboardTabs";
+import { FloatingVaultTabs } from "@/components/FloatingVaultTabs";
 import { LinkFilters } from "@/components/LinkFilters";
 import { LinkGrid } from "@/components/LinkGrid";
 import { LockedHeader } from "@/components/LockedHeader";
 import { PasscodeNotConfigured } from "@/components/PasscodeNotConfigured";
 import { SetupProblem } from "@/components/SetupProblem";
-import { getAlbumById, listAlbumIdsByLink, listAlbumOptions } from "@/db/albums";
+import { countAlbums, getAlbumById, listAlbumIdsByLink, listAlbumOptions } from "@/db/albums";
 import { getDb } from "@/db/client";
 import { countLinks, listDomains, listLinks, type DomainOption } from "@/db/links";
-import type { Link } from "@/db/schema";
+import type { Link as LinkRow } from "@/db/schema";
 import {
   formatLinkCount,
   hasActiveFilters,
@@ -19,10 +21,9 @@ import {
   type LinkFilters as FilterValues,
 } from "@/lib/link-filters";
 import { evaluateLockedGate, type LockedGate } from "@/lib/locked-auth";
-import { LOCKED_COOKIE_NAME } from "@/lib/locked-session";
+import { LOCKED_COOKIE_NAME, verifyLockedSession } from "@/lib/locked-session";
 import { logEvent } from "@/lib/logger";
 
-// Rendered per request: hidden links must never be cached into a static page.
 export const dynamic = "force-dynamic";
 
 const PAGE_LIMIT = 100;
@@ -30,10 +31,12 @@ const BASE_PATH = "/locked";
 
 interface AlbumPageData {
   name: string;
-  links: Link[];
+  links: LinkRow[];
   hasMore: boolean;
   domains: DomainOption[];
   total: number;
+  allLinksCount: number;
+  albumsCount: number;
   albums: { id: string; name: string }[];
   memberships: Map<string, string[]>;
 }
@@ -43,18 +46,36 @@ type AlbumResult =
   | { kind: "missing" }
   | { kind: "problem"; message: string };
 
-/**
- * Module-scope helper (not a component) so reading the clock and the cookie jar
- * happens outside the render body.
- */
-async function readGate(): Promise<LockedGate> {
+async function readGateState(): Promise<{
+  gate: LockedGate;
+  expiresAt: number | undefined;
+  now: number;
+}> {
+  const now = Date.now();
   const cookieStore = await cookies();
+  const token = cookieStore.get(LOCKED_COOKIE_NAME)?.value;
+  const configuredPasscode = process.env.LOCKED_PASSCODE;
 
-  return evaluateLockedGate({
-    sessionToken: cookieStore.get(LOCKED_COOKIE_NAME)?.value,
-    configuredPasscode: process.env.LOCKED_PASSCODE,
-    now: Date.now(),
+  const gate = evaluateLockedGate({
+    sessionToken: token,
+    configuredPasscode,
+    now,
   });
+
+  if (gate.action !== "allow") {
+    return { gate, expiresAt: undefined, now };
+  }
+
+  const session = verifyLockedSession(token, {
+    now,
+    secret: configuredPasscode,
+  });
+
+  return {
+    gate,
+    expiresAt: session.valid ? session.expiresAt : undefined,
+    now,
+  };
 }
 
 async function loadAlbum(id: string, filters: FilterValues): Promise<AlbumResult> {
@@ -62,15 +83,11 @@ async function loadAlbum(id: string, filters: FilterValues): Promise<AlbumResult
     const db = getDb();
     const album = await getAlbumById(db, id);
 
-    // An album of the *other* side answers exactly like an unknown id: this page
-    // must not confirm that a light album exists, and the URL is guessable.
     if (album === undefined || album.scope !== "locked") {
       return { kind: "missing" };
     }
 
-    // Scoped to *hidden* links, so the dark page shows this side of the album and
-    // the light one can never be reached from here.
-    const [rows, domains, total, albums] = await Promise.all([
+    const [rows, domains, total, allLinksCount, albumsCount, albums] = await Promise.all([
       listLinks(db, {
         limit: PAGE_LIMIT + 1,
         offset: (filters.page - 1) * PAGE_LIMIT,
@@ -84,6 +101,8 @@ async function loadAlbum(id: string, filters: FilterValues): Promise<AlbumResult
       }),
       listDomains(db, { scope: "locked", albumId: id }),
       countLinks(db, { scope: "locked", albumId: id }),
+      countLinks(db, { scope: "locked" }),
+      countAlbums(db, "locked"),
       listAlbumOptions(db, "locked"),
     ]);
 
@@ -98,7 +117,17 @@ async function loadAlbum(id: string, filters: FilterValues): Promise<AlbumResult
 
     return {
       kind: "found",
-      data: { name: album.name, links, hasMore, domains, total, albums, memberships },
+      data: {
+        name: album.name,
+        links,
+        hasMore,
+        domains,
+        total,
+        allLinksCount,
+        albumsCount,
+        albums,
+        memberships,
+      },
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -111,10 +140,6 @@ async function loadAlbum(id: string, filters: FilterValues): Promise<AlbumResult
   }
 }
 
-/**
- * The same album as `/albums/[id]`, on the hidden side: dark theme, passcode gate,
- * and only links from locked domains.
- */
 export default async function LockedAlbumPage({
   params,
   searchParams,
@@ -123,7 +148,7 @@ export default async function LockedAlbumPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
-  const gate = await readGate();
+  const { gate, expiresAt, now } = await readGateState();
 
   if (gate.action === "unconfigured") {
     return (
@@ -139,8 +164,6 @@ export default async function LockedAlbumPage({
     redirect(`${BASE_PATH}/unlock?next=${next}`);
   }
 
-  // Every link on an album page is already inside that album; dropping the album
-  // category also stops a shared `?album=` URL from changing this page's count line.
   const filters = withoutAlbumFilter(resolveLinkFilters(await searchParams));
   const filtering = hasActiveFilters(filters);
   const result = await loadAlbum(id, filters);
@@ -149,7 +172,7 @@ export default async function LockedAlbumPage({
 
   return (
     <main>
-      <LockedHeader />
+      <LockedHeader expiresAt={expiresAt} serverNow={now} />
 
       {result.kind === "problem" ? (
         <>
@@ -158,35 +181,54 @@ export default async function LockedAlbumPage({
         </>
       ) : (
         <>
-          <header className="mb-6">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-              Album
-            </p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-100">
-              {result.data.name}
-            </h1>
-            <p className="mt-1 text-sm text-slate-400">
-              The links filed here that live in hidden domains. Other links in this
-              album are on All links.
-            </p>
+          <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="mb-1.5 flex items-center gap-2">
+                <Link
+                  href="/locked?tab=albums"
+                  className="inline-flex items-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-strong)] transition duration-200 hover:border-[var(--border-hairline-strong)]"
+                >
+                  ← Private Albums
+                </Link>
+                <span className="inline-flex items-center rounded-full bg-[#02093a] px-2.5 py-0.5 text-xs font-semibold text-[#62aef0]">
+                  Private Album
+                </span>
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-[30px]">
+                {result.data.name}
+              </h1>
+              <p className="font-editorial mt-1 text-base leading-relaxed text-[var(--ink-body)]">
+                The links filed here that live in hidden domains. Other links in this
+                album are on All links.
+              </p>
+            </div>
+
+            {result.data.total > 0 ? (
+              <p className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1 text-xs font-medium text-[var(--ink-body)]">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-[#0075de]"
+                />
+                {formatLinkCount(result.data.links.length, result.data.total, filtering)}
+              </p>
+            ) : null}
           </header>
 
-          <DashboardTabs active="albums" basePath={BASE_PATH} />
-
-          {result.data.total > 0 ? (
-            <p className="mb-4 text-sm text-slate-500">
-              {formatLinkCount(result.data.links.length, result.data.total, filtering)}
-            </p>
-          ) : null}
+          <FloatingVaultTabs
+            active="albums"
+            basePath={BASE_PATH}
+            linksCount={result.data.allLinksCount}
+            albumsCount={result.data.albumsCount}
+          />
 
           <LinkFilters domains={result.data.domains} filters={filters} />
 
           {result.data.total === 0 && !filtering ? (
-            <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900 p-8 text-center">
-              <h2 className="text-base font-semibold text-slate-100">
+            <div className="rounded-xl border border-dashed border-[var(--border-hairline-strong)] bg-[var(--surface-card)] p-8 text-center">
+              <h2 className="text-base font-bold text-[var(--ink-primary)]">
                 No hidden links in this album
               </h2>
-              <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
+              <p className="mx-auto mt-2 max-w-md text-sm text-[var(--ink-body)]">
                 Either nothing is filed here yet, or everything in it lives on
                 visible domains, which show on All links.
               </p>

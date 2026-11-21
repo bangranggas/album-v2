@@ -43,25 +43,17 @@ function TrashIcon() {
 }
 
 const ICON_BUTTON =
-  "inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 dark:focus-visible:outline-slate-100";
+  "inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ink-muted)] transition duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0075de] disabled:opacity-50";
 
 const FIELD =
-  "w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-slate-100 dark:focus:ring-slate-100";
+  "w-full rounded-lg border border-[var(--border-hairline-strong)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs text-[var(--ink-primary)] outline-none focus:border-[#0075de]";
 
 export interface AlbumActionsProps {
   albumId: string;
   name: string;
-  /** True on the locked page, so an expired passcode sends the visitor back. */
   locked?: boolean;
 }
 
-/**
- * Rename and delete for one album.
- *
- * Both are inline, in the card: rename is a form, delete is a two-step confirm.
- * No dialog and no `window.confirm` — the project keeps every confirmation inside
- * the page (the same reason the login form is a page rather than a browser prompt).
- */
 export function AlbumActions({ albumId, name, locked = false }: AlbumActionsProps) {
   const router = useRouter();
   const [mode, setMode] = useState<"idle" | "editing" | "confirming">("idle");
@@ -70,8 +62,6 @@ export function AlbumActions({ albumId, name, locked = false }: AlbumActionsProp
   const [draft, setDraft] = useState(name);
   const [seenName, setSeenName] = useState(name);
 
-  // A rename that landed elsewhere (another tab, another page) wins over the
-  // draft: the server's value is the truth, as in `LinkFilters`.
   if (name !== seenName) {
     setSeenName(name);
     setDraft(name);
@@ -101,8 +91,6 @@ export function AlbumActions({ albumId, name, locked = false }: AlbumActionsProp
 
     if (!result.ok) {
       handleFailure(result.status, result.message);
-      // The album was deleted in another tab: close the form and let the refreshed
-      // list tell the truth.
       if (result.status === 404) {
         setMode("idle");
         router.refresh();
@@ -124,7 +112,6 @@ export function AlbumActions({ albumId, name, locked = false }: AlbumActionsProp
 
     setBusy(false);
 
-    // Already gone is the outcome the visitor asked for.
     if (!result.ok && result.status !== 404) {
       handleFailure(result.status, result.message);
       return;
@@ -137,7 +124,7 @@ export function AlbumActions({ albumId, name, locked = false }: AlbumActionsProp
   if (mode === "editing") {
     return (
       <form onSubmit={saveRename} className="flex w-full flex-col gap-2">
-        <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+        <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--ink-body)]">
           Album name
           <input
             value={draft}
@@ -149,7 +136,7 @@ export function AlbumActions({ albumId, name, locked = false }: AlbumActionsProp
         </label>
 
         {error === null ? null : (
-          <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+          <p role="alert" className="text-xs text-[#f64932]">
             {error}
           </p>
         )}
@@ -158,7 +145,7 @@ export function AlbumActions({ albumId, name, locked = false }: AlbumActionsProp
           <button
             type="submit"
             disabled={busy}
-            className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
+            className="rounded-lg bg-[#0075de] px-3 py-1.5 text-xs font-medium text-white transition duration-200 hover:bg-[#0063bd] disabled:opacity-60"
           >
             {busy ? "Saving…" : "Save"}
           </button>
@@ -170,7 +157,7 @@ export function AlbumActions({ albumId, name, locked = false }: AlbumActionsProp
               setError(null);
               setMode("idle");
             }}
-            className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-60 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            className="rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--ink-body)] transition duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] disabled:opacity-60"
           >
             Cancel
           </button>
@@ -182,12 +169,12 @@ export function AlbumActions({ albumId, name, locked = false }: AlbumActionsProp
   if (mode === "confirming") {
     return (
       <div className="flex w-full flex-col gap-2">
-        <p className="text-xs font-medium text-red-700 dark:text-red-400">
+        <p className="text-xs font-medium text-[#f64932]">
           Delete this album? Its links stay on the list.
         </p>
 
         {error === null ? null : (
-          <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+          <p role="alert" className="text-xs text-[#f64932]">
             {error}
           </p>
         )}
@@ -197,7 +184,7 @@ export function AlbumActions({ albumId, name, locked = false }: AlbumActionsProp
             type="button"
             disabled={busy}
             onClick={confirmDelete}
-            className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-500 disabled:opacity-60"
+            className="rounded-lg bg-[#f64932] px-3 py-1.5 text-xs font-semibold text-white transition duration-200 hover:bg-[#e32d14] disabled:opacity-60"
           >
             {busy ? "Deleting…" : "Confirm delete"}
           </button>
@@ -208,7 +195,7 @@ export function AlbumActions({ albumId, name, locked = false }: AlbumActionsProp
               setError(null);
               setMode("idle");
             }}
-            className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-60 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            className="rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--ink-body)] transition duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] disabled:opacity-60"
           >
             Cancel
           </button>
@@ -219,7 +206,7 @@ export function AlbumActions({ albumId, name, locked = false }: AlbumActionsProp
 
   return (
     <div className="flex flex-col items-end gap-2">
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-0.5">
         <button
           type="button"
           onClick={() => {
@@ -240,14 +227,14 @@ export function AlbumActions({ albumId, name, locked = false }: AlbumActionsProp
           }}
           aria-label={`Delete ${name}`}
           title="Delete album"
-          className={`${ICON_BUTTON} hover:text-red-600 dark:hover:text-red-400`}
+          className={`${ICON_BUTTON} hover:bg-[#f64932]/10 hover:text-[#f64932]`}
         >
           <TrashIcon />
         </button>
       </div>
 
       {error === null ? null : (
-        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="text-xs text-[#f64932]">
           {error}
         </p>
       )}

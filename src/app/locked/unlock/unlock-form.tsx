@@ -3,11 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-/**
- * The locked area has one shared passcode and no username, exactly like the
- * dashboard password. Nothing is stored: the endpoint answers with a signed,
- * one-hour cookie.
- */
 export function UnlockForm({ nextPath }: { nextPath: string }) {
   const router = useRouter();
   const [passcode, setPasscode] = useState("");
@@ -29,8 +24,6 @@ export function UnlockForm({ nextPath }: { nextPath: string }) {
       });
 
       if (response.ok) {
-        // `refresh()` busts the router cache, so the follow-up request reaches the
-        // server with the new cookie instead of a cached "locked" render.
         router.replace(nextPath);
         router.refresh();
         return;
@@ -49,10 +42,10 @@ export function UnlockForm({ nextPath }: { nextPath: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-3">
       <label
         htmlFor="locked-passcode"
-        className="text-xs font-medium text-slate-400"
+        className="text-xs font-semibold text-white/80"
       >
         Passcode
       </label>
@@ -64,11 +57,11 @@ export function UnlockForm({ nextPath }: { nextPath: string }) {
         autoComplete="current-password"
         autoFocus
         required
-        className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-slate-100 focus:ring-1 focus:ring-slate-100"
+        className="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white outline-none placeholder:text-white/45 focus:border-[#62aef0]"
       />
 
       {error === null ? null : (
-        <p role="alert" className="text-xs text-red-400">
+        <p role="alert" className="text-xs text-[#f64932]">
           {error}
         </p>
       )}
@@ -76,7 +69,7 @@ export function UnlockForm({ nextPath }: { nextPath: string }) {
       <button
         type="submit"
         disabled={busy}
-        className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-900 transition hover:bg-slate-300 disabled:opacity-60"
+        className="rounded-lg bg-[#0075de] px-4 py-2.5 text-sm font-medium text-white transition duration-200 hover:bg-[#0063bd] disabled:opacity-60"
       >
         {busy ? "Checking…" : "Unlock"}
       </button>

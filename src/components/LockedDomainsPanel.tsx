@@ -7,14 +7,11 @@ import { callApi } from "@/lib/dashboard-api";
 
 export interface LockedDomainsPanelProps {
   domains: readonly { domain: string; count: number }[];
-  /** Every domain that has links, so the owner can pick one instead of typing it. */
   suggestions: readonly string[];
 }
 
 /**
- * Where the hidden list is managed. Adding or removing a domain changes what the
- * light dashboard shows, which is why the API requires the passcode as well as
- * the session.
+ * Nested Locked Domains panel rendered inside `LockedHeader`'s Midnight Ink island.
  */
 export function LockedDomainsPanel({ domains, suggestions }: LockedDomainsPanelProps) {
   const router = useRouter();
@@ -81,23 +78,22 @@ export function LockedDomainsPanel({ domains, suggestions }: LockedDomainsPanelP
   }
 
   return (
-    <section
+    <div
       aria-labelledby="locked-domains-heading"
-      className="mb-6 rounded-xl border border-slate-800 bg-slate-900 p-4"
+      className="mt-5 rounded-xl border border-white/15 bg-white/[0.06] p-4 text-white sm:p-5"
     >
       <h2
         id="locked-domains-heading"
-        className="text-sm font-semibold text-slate-100"
+        className="text-[15px] font-bold text-white"
       >
         Locked domains
       </h2>
-      <p className="mt-1 text-xs text-slate-400">
-        Links on these domains are hidden from All links, search, and filters. A
-        domain locked here stays hidden for every link saved to it later.
+      <p className="mt-1 text-xs text-white/70">
+        Any new link saved to these domains is automatically routed here.
       </p>
 
       {domains.length === 0 ? (
-        <p className="mt-3 rounded-lg border border-dashed border-slate-700 p-3 text-xs text-slate-400">
+        <p className="mt-3 rounded-lg border border-dashed border-white/20 p-3 text-xs text-white/70">
           No locked domains yet. Lock one below and its links move here.
         </p>
       ) : (
@@ -105,10 +101,10 @@ export function LockedDomainsPanel({ domains, suggestions }: LockedDomainsPanelP
           {domains.map((entry) => (
             <li
               key={entry.domain}
-              className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200"
+              className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs text-white"
             >
-              <span className="font-medium">{entry.domain}</span>
-              <span className="text-slate-500">
+              <span className="font-semibold">{entry.domain}</span>
+              <span className="text-[#62aef0]">
                 {entry.count === 1 ? "1 link" : `${entry.count} links`}
               </span>
               <button
@@ -116,7 +112,7 @@ export function LockedDomainsPanel({ domains, suggestions }: LockedDomainsPanelP
                 onClick={() => unlock(entry.domain)}
                 disabled={busy !== null}
                 aria-label={`Unlock ${entry.domain}`}
-                className="rounded-md px-1.5 py-0.5 font-medium text-slate-400 transition hover:bg-slate-800 hover:text-slate-100 disabled:opacity-50"
+                className="rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-semibold text-white transition duration-200 hover:bg-[#f64932] disabled:opacity-50"
               >
                 {busy === entry.domain ? "…" : "Unlock"}
               </button>
@@ -134,9 +130,9 @@ export function LockedDomainsPanel({ domains, suggestions }: LockedDomainsPanelP
           value={domain}
           onChange={(event) => setDomain(event.target.value)}
           list="locked-domain-suggestions"
-          placeholder="example.com"
+          placeholder="domain.com or paste URL…"
           required
-          className="w-56 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-slate-100 focus:ring-1 focus:ring-slate-100"
+          className="w-60 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white outline-none placeholder:text-white/45 focus:border-[#62aef0]"
         />
         <datalist id="locked-domain-suggestions">
           {unusedSuggestions.map((option) => (
@@ -146,20 +142,20 @@ export function LockedDomainsPanel({ domains, suggestions }: LockedDomainsPanelP
         <button
           type="submit"
           disabled={busy !== null}
-          className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-900 transition hover:bg-slate-300 disabled:opacity-60"
+          className="rounded-lg bg-[#0075de] px-3.5 py-2 text-sm font-medium text-white transition duration-200 hover:bg-[#0063bd] disabled:opacity-60"
         >
           {busy === "add" ? "Locking…" : "Lock domain"}
         </button>
       </form>
 
       {error === null ? null : (
-        <p role="alert" className="mt-2 text-xs text-red-400">
+        <p role="alert" className="mt-2 text-xs text-[#f64932]">
           {error}
         </p>
       )}
       {notice === null ? null : (
-        <p className="mt-2 text-xs text-slate-400">{notice}</p>
+        <p className="mt-2 text-xs text-[#62aef0]">{notice}</p>
       )}
-    </section>
+    </div>
   );
 }

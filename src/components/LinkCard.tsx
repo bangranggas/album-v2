@@ -6,7 +6,6 @@ import type { AlbumOption } from "@/db/albums";
 import type { Link } from "@/db/schema";
 import { formatRelativeTime } from "@/lib/time";
 
-/** Fallback for a legacy row whose domain could not be derived at write time. */
 function hostOf(url: string): string {
   try {
     return new URL(url).host;
@@ -17,15 +16,10 @@ function hostOf(url: string): string {
 
 export interface LinkCardProps {
   link: Link;
-  /** True on the locked page; passed down so an expired passcode redirects. */
   locked?: boolean;
-  /** Every album, for the "add to album" popup. */
   albums?: readonly AlbumOption[];
-  /** Albums this link belongs to, as the server last reported. */
   memberAlbumIds?: readonly string[];
-  /** Set on an album's page, where "remove from this album" makes sense. */
   removeFromAlbumId?: string;
-  /** `/` or `/locked`: where the card's album links point. */
   basePath?: string;
 }
 
@@ -39,25 +33,23 @@ export function LinkCard({
 }: LinkCardProps) {
   const host = link.domain === "" ? hostOf(link.url) : link.domain;
   const wasUpdated = link.updatedAt > link.createdAt;
+  const hasSummary = link.summary !== null && link.summary.trim() !== "";
 
   return (
-    <article className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
-      {/*
-        The rounding and the clipping live on the cover, not on the card, so the
-        "add to album" popup can overflow the card instead of being cut off.
-      */}
-      <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-t-xl bg-slate-100 dark:bg-slate-800">
+    <article className="group flex h-full flex-col rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] transition duration-200 hover:border-[var(--border-hairline-strong)]">
+      <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-t-[11px] border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)]">
         <LinkCover
           linkId={link.id}
           title={link.title}
           thumbnail={link.thumbnail}
           host={host}
+          locked={locked}
         />
 
         {link.isFavorite ? (
           <span
             title="Favorite"
-            className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-amber-500 shadow-sm dark:bg-slate-950/90 dark:text-amber-400"
+            className="absolute right-2.5 top-2.5 inline-flex h-[26px] w-[26px] items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] text-[#ffb110]"
           >
             <svg
               viewBox="0 0 24 24"
@@ -72,22 +64,23 @@ export function LinkCard({
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col gap-2.5 p-4">
-        {/* Top metadata row: Domain badge + timestamps */}
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
-          <span
-            className="max-w-[11rem] truncate rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-            title={link.url}
-          >
-            {host}
-          </span>
+      <div className="flex flex-1 flex-col gap-2.5 p-4 sm:p-5">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className="max-w-full truncate rounded border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-body)]"
+              title={link.url}
+            >
+              {host}
+            </span>
+          </div>
 
-          <span className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-400 dark:text-slate-500">
-            <span>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--ink-muted)]">
+            <span className="whitespace-nowrap">
               Created{" "}
               <time
                 dateTime={new Date(link.createdAt).toISOString()}
-                className="text-slate-500 dark:text-slate-400"
+                className="text-[var(--ink-body)]"
               >
                 {formatRelativeTime(link.createdAt)}
               </time>
@@ -95,39 +88,44 @@ export function LinkCard({
             {wasUpdated ? (
               <>
                 <span aria-hidden="true">·</span>
-                <span>
+                <span className="whitespace-nowrap">
                   Updated{" "}
                   <time
                     dateTime={new Date(link.updatedAt).toISOString()}
-                    className="font-medium text-slate-600 dark:text-slate-300"
+                    className="font-medium text-[var(--ink-strong)]"
                   >
                     {formatRelativeTime(link.updatedAt)}
                   </time>
                 </span>
               </>
             ) : null}
-          </span>
+          </div>
         </div>
 
-        {/* Clickable title */}
         <h2
-          className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100"
+          className="line-clamp-2 text-base font-bold leading-[1.35] tracking-[-0.011em] text-[var(--ink-primary)]"
           title={link.title}
         >
           <a
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="decoration-slate-400 underline-offset-2 transition hover:text-slate-700 hover:underline dark:hover:text-slate-300"
+            className="transition duration-200 hover:text-[var(--color-cta-ghost-text)]"
           >
             {link.title}
           </a>
         </h2>
 
-        <LinkSummary summary={link.summary} />
+        {hasSummary ? (
+          <LinkSummary summary={link.summary} />
+        ) : (
+          <p className="line-clamp-2 text-sm leading-[1.43] text-[var(--ink-muted)]">
+            No summary yet — saved from {host}.
+          </p>
+        )}
 
         {albums === undefined ? null : (
-          <div className="mt-auto pt-1">
+          <div className="mt-auto pt-0.5">
             <AlbumMembershipLabel
               albumIds={memberAlbumIds ?? []}
               albums={albums}
@@ -136,7 +134,7 @@ export function LinkCard({
           </div>
         )}
 
-        <div className="mt-auto border-t border-slate-100 pt-2.5 dark:border-slate-800/80">
+        <div className="mt-auto border-t border-[var(--border-hairline)] pt-2.5">
           <LinkActions
             link={link}
             locked={locked}

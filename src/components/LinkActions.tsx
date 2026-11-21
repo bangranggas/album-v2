@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { AddToAlbumMenu } from "@/components/AddToAlbumMenu";
+import { SummaryWordCount } from "@/components/SummaryWordCount";
 import type { AlbumOption } from "@/db/albums";
 import type { Link } from "@/db/schema";
-import { SummaryWordCount } from "@/components/SummaryWordCount";
 import { callApi } from "@/lib/dashboard-api";
 import {
   MAX_SUMMARY_LENGTH,
@@ -86,28 +86,17 @@ function ImageIcon() {
 }
 
 const ICON_BUTTON =
-  "inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 dark:focus-visible:outline-slate-100";
+  "inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ink-muted)] transition duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0075de] disabled:opacity-50";
 
 const FIELD =
-  "w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-slate-100 dark:focus:ring-slate-100";
+  "w-full rounded-lg border border-[var(--border-hairline-strong)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs text-[var(--ink-primary)] outline-none focus:border-[#0075de]";
 
-/**
- * The per-card controls: star, add-to-album, edit, delete.
- *
- * Edit is an inline form rather than a dialog, and delete is a two-step confirm
- * inside the card — the project deliberately avoids browser popups (the login
- * flow has no Basic Auth challenge for the same reason).
- */
 export interface LinkActionsProps {
   link: Link;
   locked?: boolean;
-  /** Every album, for the "add to album" popup. Omitted where it is not offered. */
   albums?: readonly AlbumOption[];
-  /** The albums this link is already in, as the server last reported them. */
   memberAlbumIds?: readonly string[];
-  /** Set on an album's page, where "remove from this album" makes sense. */
   removeFromAlbumId?: string;
-  /** When true, renders an "Open link" button alongside the action icons on the idle row. */
   showOpenButton?: boolean;
 }
 
@@ -130,7 +119,6 @@ export function LinkActions({
   const [summary, setSummary] = useState(link.summary ?? "");
   const [notice, setNotice] = useState<string | null>(null);
 
-  /** A passcode that expired mid-session sends the visitor back to the prompt. */
   function handleFailure(status: number, message: string): void {
     if (status === 401 && locked) {
       router.push("/locked/unlock");
@@ -160,13 +148,6 @@ export function LinkActions({
     router.refresh();
   }
 
-  /**
-   * Asks the server to fill in this link's thumbnail from the page's `og:image`.
-   *
-   * The lookup happens server-side, so it is not bound by the browser's CORS
-   * rules. A page with no image reports `found: false`, which is shown as a plain
-   * "no cover found" rather than an error.
-   */
   async function fetchThumbnail(): Promise<void> {
     if (busy) return;
 
@@ -208,8 +189,6 @@ export function LinkActions({
 
     if (!result.ok) {
       handleFailure(result.status, result.message);
-      // A link deleted in another tab cannot be edited: leave the form closed and
-      // let the refreshed list show the truth.
       if (result.status === 404) {
         setMode("idle");
         router.refresh();
@@ -253,7 +232,6 @@ export function LinkActions({
 
     setBusy(false);
 
-    // Already out of the album is the outcome the visitor asked for.
     if (!result.ok && result.status !== 404) {
       handleFailure(result.status, result.message);
       return;
@@ -265,7 +243,7 @@ export function LinkActions({
   if (mode === "editing") {
     return (
       <form onSubmit={saveEdit} className="flex flex-col gap-2">
-        <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+        <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--ink-body)]">
           Title
           <input
             value={title}
@@ -275,7 +253,7 @@ export function LinkActions({
             className={FIELD}
           />
         </label>
-        <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+        <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--ink-body)]">
           URL
           <input
             value={url}
@@ -286,7 +264,7 @@ export function LinkActions({
             className={FIELD}
           />
         </label>
-        <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+        <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--ink-body)]">
           Thumbnail
           <input
             value={thumbnail}
@@ -297,7 +275,7 @@ export function LinkActions({
             className={FIELD}
           />
         </label>
-        <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+        <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--ink-body)]">
           Summary
           <textarea
             value={summary}
@@ -311,7 +289,7 @@ export function LinkActions({
         </label>
 
         {error === null ? null : (
-          <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+          <p role="alert" className="text-xs text-[#f64932]">
             {error}
           </p>
         )}
@@ -320,7 +298,7 @@ export function LinkActions({
           <button
             type="submit"
             disabled={busy}
-            className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
+            className="rounded-lg bg-[#0075de] px-3 py-1.5 text-xs font-medium text-white transition duration-200 hover:bg-[#0063bd] disabled:opacity-60"
           >
             {busy ? "Saving…" : "Save"}
           </button>
@@ -335,7 +313,7 @@ export function LinkActions({
               setError(null);
               setMode("idle");
             }}
-            className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-60 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            className="rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--ink-body)] transition duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] disabled:opacity-60"
           >
             Cancel
           </button>
@@ -347,12 +325,12 @@ export function LinkActions({
   if (mode === "confirming") {
     return (
       <div className="flex flex-col gap-2">
-        <p className="text-xs font-medium text-red-700 dark:text-red-400">
+        <p className="text-xs font-medium text-[#f64932]">
           Delete this link permanently?
         </p>
 
         {error === null ? null : (
-          <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+          <p role="alert" className="text-xs text-[#f64932]">
             {error}
           </p>
         )}
@@ -362,7 +340,7 @@ export function LinkActions({
             type="button"
             disabled={busy}
             onClick={confirmDelete}
-            className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-500 disabled:opacity-60"
+            className="rounded-lg bg-[#f64932] px-3 py-1.5 text-xs font-semibold text-white transition duration-200 hover:bg-[#e32d14] disabled:opacity-60"
           >
             {busy ? "Deleting…" : "Confirm delete"}
           </button>
@@ -373,7 +351,7 @@ export function LinkActions({
               setError(null);
               setMode("idle");
             }}
-            className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-60 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            className="rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--ink-body)] transition duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] disabled:opacity-60"
           >
             Cancel
           </button>
@@ -382,80 +360,88 @@ export function LinkActions({
     );
   }
 
+  const iconControls = (
+    <div className="flex items-center gap-0.5">
+      <button
+        type="button"
+        onClick={toggleFavorite}
+        disabled={busy}
+        aria-pressed={link.isFavorite}
+        aria-label={link.isFavorite ? "Remove from favorites" : "Add to favorites"}
+        title={link.isFavorite ? "Remove from favorites" : "Add to favorites"}
+        className={`${ICON_BUTTON} ${
+          link.isFavorite
+            ? "bg-[#ffb110]/15 text-[#ffb110] hover:text-[#e89d01]"
+            : ""
+        }`}
+      >
+        <StarIcon filled={link.isFavorite} />
+      </button>
+      {albums === undefined ? null : (
+        <AddToAlbumMenu
+          linkId={link.id}
+          albums={albums}
+          memberAlbumIds={memberAlbumIds ?? []}
+          locked={locked}
+        />
+      )}
+      <button
+        type="button"
+        onClick={fetchThumbnail}
+        disabled={busy}
+        aria-label="Fetch thumbnail"
+        title="Fetch thumbnail from the page"
+        className={ICON_BUTTON}
+      >
+        <ImageIcon />
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setError(null);
+          setNotice(null);
+          setMode("editing");
+        }}
+        aria-label="Edit link"
+        title="Edit link"
+        className={ICON_BUTTON}
+      >
+        <PencilIcon />
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setError(null);
+          setMode("confirming");
+        }}
+        aria-label="Delete link"
+        title="Delete link"
+        className={`${ICON_BUTTON} hover:bg-[#f64932]/10 hover:text-[#f64932]`}
+      >
+        <TrashIcon />
+      </button>
+    </div>
+  );
+
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-0.5">
-          <button
-            type="button"
-            onClick={toggleFavorite}
-            disabled={busy}
-            aria-pressed={link.isFavorite}
-            aria-label={link.isFavorite ? "Remove from favorites" : "Add to favorites"}
-            title={link.isFavorite ? "Remove from favorites" : "Add to favorites"}
-            className={`${ICON_BUTTON} ${
-              link.isFavorite ? "text-amber-500 hover:text-amber-600 dark:text-amber-400" : ""
-            }`}
-          >
-            <StarIcon filled={link.isFavorite} />
-          </button>
-          {albums === undefined ? null : (
-            <AddToAlbumMenu
-              linkId={link.id}
-              albums={albums}
-              memberAlbumIds={memberAlbumIds ?? []}
-              locked={locked}
-            />
-          )}
-          <button
-            type="button"
-            onClick={fetchThumbnail}
-            disabled={busy}
-            aria-label="Fetch thumbnail"
-            title="Fetch thumbnail from the page"
-            className={ICON_BUTTON}
-          >
-            <ImageIcon />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setError(null);
-              setNotice(null);
-              setMode("editing");
-            }}
-            aria-label="Edit link"
-            title="Edit link"
-            className={ICON_BUTTON}
-          >
-            <PencilIcon />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setError(null);
-              setMode("confirming");
-            }}
-            aria-label="Delete link"
-            title="Delete link"
-            className={`${ICON_BUTTON} hover:text-red-600 dark:hover:text-red-400`}
-          >
-            <TrashIcon />
-          </button>
-        </div>
-
+      <div
+        className={`flex items-center gap-2 ${
+          showOpenButton ? "justify-between" : "justify-end"
+        }`}
+      >
         {showOpenButton ? (
           <a
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300 dark:focus-visible:outline-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--surface-ghost-cta)] px-3.5 py-1.5 text-sm font-medium text-[var(--color-cta-ghost-text)] transition duration-200 hover:bg-[var(--surface-ghost-cta-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0075de]"
           >
-            Open link
+            Open
             <svg
               viewBox="0 0 24 24"
               aria-hidden="true"
-              className="h-3 w-3"
+              className="h-3.5 w-3.5"
               fill="none"
               stroke="currentColor"
               strokeWidth={2}
@@ -466,6 +452,8 @@ export function LinkActions({
             </svg>
           </a>
         ) : null}
+
+        {iconControls}
       </div>
 
       {removeFromAlbumId === undefined ? null : (
@@ -473,18 +461,18 @@ export function LinkActions({
           type="button"
           onClick={removeFromAlbum}
           disabled={busy}
-          className="self-start rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-60 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+          className="self-start rounded border border-[var(--border-hairline-strong)] px-2.5 py-1 text-xs font-medium text-[var(--ink-strong)] transition duration-200 hover:border-[var(--ink-strong)] hover:bg-[var(--surface-hover)] disabled:opacity-60"
         >
           {busy ? "Removing…" : "Remove from this album"}
         </button>
       )}
 
       {notice === null ? null : (
-        <p className="text-xs text-slate-600 dark:text-slate-400">{notice}</p>
+        <p className="text-xs text-[var(--ink-body)]">{notice}</p>
       )}
 
       {error === null ? null : (
-        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="text-xs text-[#f64932]">
           {error}
         </p>
       )}

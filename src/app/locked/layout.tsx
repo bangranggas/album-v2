@@ -5,16 +5,16 @@ export const metadata = {
 };
 
 /**
- * The dark shell for the hidden area.
+ * Shell for the hidden vault area.
  *
- * The `dark` class is what activates every `dark:` utility in the shared
- * components, so the locked pages look different from the light dashboard without
- * a second set of components.
+ * Deliberately omits the public `<Navbar />` so the vault stays visually distinct;
+ * navigation between Link Vault and Album Vault while scrolled is handled by
+ * `FloatingVaultTabs`.
  */
 export default function LockedLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="dark min-h-screen bg-slate-950 text-slate-100">
-      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">{children}</div>
+    <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)] transition-colors duration-200">
+      <div className="mx-auto w-full max-w-[1240px] px-4 py-6 sm:px-6">{children}</div>
     </div>
   );
 }

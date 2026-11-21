@@ -8,7 +8,7 @@ export function SummaryWordCount({ value }: { value: string }) {
   return (
     <span
       className={`text-[11px] font-normal ${
-        over ? "text-red-600 dark:text-red-400" : "text-slate-500 dark:text-slate-400"
+        over ? "text-[#f64932]" : "text-[var(--ink-muted)]"
       }`}
     >
       {words}/{MAX_SUMMARY_WORDS} words

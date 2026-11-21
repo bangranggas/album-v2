@@ -11,30 +11,61 @@ export interface LinkCoverProps {
   thumbnail: string | null;
   /** The domain shown in place of a missing thumbnail. */
   host: string;
+  /** True on `/locked` so missing thumbnails use the Midnight Ink domain card. */
+  locked?: boolean;
+}
+
+const PLACEHOLDER_TONES = [
+  "bg-[#e6f3fe] text-[#0075de] dark:bg-[#097fe8]/20 dark:text-[#74bfff]",
+  "bg-[#f6d5b8] text-[#111111] dark:bg-[#b18164]/35 dark:text-[#f5f4f2]",
+  "bg-[#ffb110] text-[#111111] dark:bg-[#e89d01]/30 dark:text-[#ffb110]",
+  "bg-[#62aef0]/35 text-[#02093a] dark:bg-[#62aef0]/20 dark:text-[#62aef0]",
+] as const;
+
+function placeholderToneFor(host: string): string {
+  let sum = 0;
+  for (let i = 0; i < host.length; i += 1) {
+    sum = (sum + host.charCodeAt(i)) % PLACEHOLDER_TONES.length;
+  }
+  return PLACEHOLDER_TONES[sum] ?? PLACEHOLDER_TONES[0];
 }
 
 /**
- * The card's cover: the thumbnail (or the domain when there is none) plus, on a page
- * with bulk selection, the checkbox that selects the link.
- *
- * The checkbox comes first in the markup so the whole cover can be its `<label>` —
- * clicking the image is then a much larger target for the same control, and the
- * browser keeps them in sync with no extra state. Without a `SelectionProvider` (an
- * album's page) there is nothing to select, so the cover renders exactly as before,
- * with no control at all.
+ * The card's cover: the thumbnail (or flat-fill domain card when there is none)
+ * plus, on a page with bulk selection, the checkbox that selects the link.
  */
-export function LinkCover({ linkId, title, thumbnail, host }: LinkCoverProps) {
+export function LinkCover({
+  linkId,
+  title,
+  thumbnail,
+  host,
+  locked = false,
+}: LinkCoverProps) {
   const selection = useSelection();
 
   const image =
     thumbnail === null ? (
-      <span className="px-4 text-center text-sm font-medium text-slate-400 dark:text-slate-500">
-        {host}
-      </span>
+      <div
+        className={`flex h-full w-full flex-col items-start justify-between p-5 text-left ${
+          locked
+            ? "bg-[#02093a] text-white"
+            : placeholderToneFor(host)
+        }`}
+      >
+        <span
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+            locked
+              ? "bg-[#62aef0]/20 text-white"
+              : "bg-white/85 text-[#111111] dark:bg-black/35 dark:text-white/90"
+          }`}
+        >
+          {locked ? "Locked domain" : "No preview image"}
+        </span>
+        <span className="w-full truncate text-[20px] font-bold tracking-tight">
+          {host}
+        </span>
+      </div>
     ) : (
-      // Plain <img> on purpose: thumbnails come from arbitrary third-party hosts, and
-      // next/image would add remote-pattern config plus Vercel image-optimization
-      // usage. The project targets zero infrastructure cost.
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={thumbnail}
@@ -49,13 +80,13 @@ export function LinkCover({ linkId, title, thumbnail, host }: LinkCoverProps) {
 
   return (
     <label className="absolute inset-0 flex cursor-pointer items-center justify-center">
-      <span className="absolute left-2 top-2 z-10 rounded bg-white/90 p-0.5 shadow-sm dark:bg-slate-950/90">
+      <span className="absolute left-2.5 top-2.5 z-10 rounded-md bg-[var(--surface-card)]/90 p-0.5 ring-1 ring-[var(--border-hairline)]">
         <input
           type="checkbox"
           checked={selection.isSelected(linkId)}
           onChange={() => selection.toggle(linkId)}
           aria-label={`Select ${title}`}
-          className="block h-4 w-4 cursor-pointer rounded accent-slate-900 dark:accent-slate-100"
+          className="block h-4 w-4 cursor-pointer rounded accent-[#0075de]"
         />
       </span>
       {image}

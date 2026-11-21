@@ -1,21 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import type { NavItem } from "@/lib/nav";
 
+function isItemActive(
+  href: string,
+  pathname: string,
+  tab: string | null,
+): boolean {
+  if (href === "/") {
+    return pathname === "/" && tab !== "albums";
+  }
+
+  if (href === "/?tab=albums") {
+    return (
+      (pathname === "/" && tab === "albums") ||
+      pathname.startsWith("/albums/")
+    );
+  }
+
+  return pathname === href;
+}
+
 /**
- * Client-side only so it can read the current path and highlight the active item.
- * The item list itself is plain data, passed in by the server-rendered navbar.
+ * Client-side only so it can read the current path/tab and highlight the active item.
  */
 export function NavLinks({ items }: { items: readonly NavItem[] }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const tab = searchParams.get("tab");
 
   return (
     <ul className="flex items-center gap-1">
       {items.map((item) => {
-        const active = pathname === item.href;
+        const active = isItemActive(item.href, pathname, tab);
 
         return (
           <li key={item.href}>
@@ -24,8 +44,8 @@ export function NavLinks({ items }: { items: readonly NavItem[] }) {
               aria-current={active ? "page" : undefined}
               className={
                 active
-                  ? "rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-900"
-                  : "rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                  ? "rounded-lg bg-[var(--surface-ghost-cta)] px-3.5 py-2 text-sm font-medium text-[var(--color-cta-ghost-text)] transition duration-200"
+                  : "rounded-lg px-3.5 py-2 text-sm font-medium text-[var(--ink-nav)] transition duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
               }
             >
               {item.label}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — Link Collector (Design Prototype)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <input type="checkbox" id="theme-dark" class="css-toggle-input" />
+
+  <div class="app-shell">
+    <div class="proto-strip" aria-label="Prototype navigation">
+      <span><strong>Pure HTML + CSS Prototype</strong> · Design System: Notion Warm Paper</span>
+      <nav class="proto-strip-links">
+        <a href="index.html" class="proto-chip">Links (/)</a>
+        <a href="albums.html" class="proto-chip">Albums (?tab=albums)</a>
+        <a href="album-detail.html" class="proto-chip">Album Detail</a>
+        <a href="locked.html" class="proto-chip">Locked Vault (/locked)</a>
+        <a href="unlock.html" class="proto-chip">Unlock (/locked/unlock)</a>
+        <a href="docs.html" class="proto-chip">Docs (/docs)</a>
+        <a href="login.html" class="proto-chip is-current">Sign In (/login)</a>
+        <label for="theme-dark" class="theme-toggle-btn" title="Toggle Dark Mode">
+          <span class="theme-label-dark">Dark</span>
+          <span class="theme-label-light">Light</span>
+        </label>
+      </nav>
+    </div>
+
+    <main class="auth-shell">
+      <div class="auth-hero">
+        <div class="auth-marks" aria-hidden="true">
+          <div class="marks-row">
+            <span class="char-mark char-mark--blue">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="10" r="1.5" fill="#111" /><circle cx="15" cy="10" r="1.5" fill="#111" /><path d="M8.5 14.5c1.2 1.6 5.8 1.6 7 0" stroke="#111" stroke-width="1.8" stroke-linecap="round" /></svg>
+            </span>
+            <span class="char-mark char-mark--coral">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="10" r="1.5" fill="#111" /><circle cx="15" cy="10" r="1.5" fill="#111" /><path d="M9 15c1.5 1 4.5 1 6 0" stroke="#111" stroke-width="1.8" stroke-linecap="round" /></svg>
+            </span>
+            <span class="char-mark char-mark--marigold">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="10" r="1.5" fill="#111" /><circle cx="15" cy="10" r="1.5" fill="#111" /><circle cx="12" cy="15" r="1.8" fill="#f64932" /></svg>
+            </span>
+            <span class="char-mark char-mark--sky">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="11" r="1.4" fill="#111" /><circle cx="15" cy="11" r="1.4" fill="#111" /><path d="M9 15.5c1.5 1.2 4.5 1.2 6 0" stroke="#111" stroke-width="1.8" stroke-linecap="round" /></svg>
+            </span>
+          </div>
+        </div>
+
+        <h1 class="page-title page-title--auth">
+          Save links, <span class="hero-pill">Remember</span> everything.
+        </h1>
+        <p class="editorial-subhead">
+          One private dashboard for every bookmark, album, and hidden domain you collect.
+        </p>
+      </div>
+
+      <section class="white-card auth-card" aria-label="Sign in form">
+        <h2 style="margin:0 0 4px; font-size:20px; font-weight:700; letter-spacing:-0.015em;">Link Collector</h2>
+        <p style="margin:0 0 16px; font-size:14px; color:var(--ink-body);">Enter the dashboard password to continue.</p>
+
+        <form action="index.html" style="display:flex; flex-direction:column; gap:14px;">
+          <label class="form-field">
+            <span class="field-label">Password</span>
+            <input type="password" class="input-control" placeholder="Enter DASHBOARD_PASSWORD" autocomplete="current-password" required />
+          </label>
+          <button type="submit" class="btn-primary" style="width:100%; padding:10px 16px;">Sign in</button>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

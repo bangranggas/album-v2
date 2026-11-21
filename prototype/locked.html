@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Locked Vault — Link Collector (Design Prototype)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <input type="checkbox" id="theme-dark" class="css-toggle-input" />
+
+  <div class="app-shell">
+    <div class="proto-strip" aria-label="Prototype navigation">
+      <span><strong>Pure HTML + CSS Prototype</strong> · Design System: Midnight Ink Island (#02093a)</span>
+      <nav class="proto-strip-links">
+        <a href="index.html" class="proto-chip">Links (/)</a>
+        <a href="albums.html" class="proto-chip">Albums (?tab=albums)</a>
+        <a href="album-detail.html" class="proto-chip">Album Detail</a>
+        <a href="locked.html" class="proto-chip is-current">Locked Vault (/locked)</a>
+        <a href="unlock.html" class="proto-chip">Unlock (/locked/unlock)</a>
+        <a href="docs.html" class="proto-chip">Docs (/docs)</a>
+        <a href="login.html" class="proto-chip">Sign In (/login)</a>
+      </nav>
+    </div>
+
+    <header class="site-header">
+      <nav class="nav-inner" aria-label="Main">
+        <a href="index.html" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+          </span>
+          <span>Link Collector</span>
+        </a>
+
+        <div class="nav-center">
+          <a href="index.html" class="nav-link">Links</a>
+          <a href="albums.html" class="nav-link">Albums</a>
+          <a href="docs.html" class="nav-link">Docs</a>
+        </div>
+
+        <div class="nav-actions">
+          <label for="theme-dark" class="theme-toggle-btn" title="Toggle Dark Mode">
+            <span class="theme-icon-moon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" /></svg>
+            </span>
+            <span class="theme-icon-sun" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+            </span>
+            <span class="theme-label-dark">Dark</span>
+            <span class="theme-label-light">Light</span>
+          </label>
+          <a href="locked.html" class="nav-link is-active" aria-current="page">Vault</a>
+          <span class="nav-divider" aria-hidden="true"></span>
+          <a href="login.html" class="btn-outlined">Sign out</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-main">
+      <!-- DESIGN.md Dark Island (#02093a Midnight Ink) -->
+      <section class="midnight-island" aria-labelledby="locked-vault-title">
+        <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:16px;">
+          <div>
+            <span class="midnight-eyebrow">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7.5 10.5V8a4.5 4.5 0 019 0v2.5" />
+                <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
+              </svg>
+              Private Space · Passcode active (58m left)
+            </span>
+            <h1 id="locked-vault-title" class="midnight-title">Hidden links &amp; locked domains</h1>
+            <p class="midnight-subhead">
+              Links on these domains stay completely invisible on the main shelf, search, and public albums until unlocked.
+            </p>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:8px;">
+            <a href="index.html" class="btn-midnight-ghost">← All links</a>
+            <a href="unlock.html" class="btn-primary">Lock now</a>
+          </div>
+        </div>
+
+        <div class="midnight-panel">
+          <h2 style="margin:0; font-size:15px; font-weight:700; color:#ffffff;">Locked domains</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:rgba(255,255,255,0.68);">
+            Any new link saved to these domains is automatically routed here.
+          </p>
+
+          <ul class="midnight-chip-list">
+            <li class="midnight-chip">
+              <strong>private.example.com</strong>
+              <span class="midnight-chip-count">2 links</span>
+              <button type="button" class="midnight-chip-unlock">Unlock</button>
+            </li>
+            <li class="midnight-chip">
+              <strong>secret.internal</strong>
+              <span class="midnight-chip-count">2 links</span>
+              <button type="button" class="midnight-chip-unlock">Unlock</button>
+            </li>
+          </ul>
+
+          <form style="margin-top:16px; display:flex; flex-wrap:wrap; gap:8px;">
+            <input type="text" class="midnight-input" placeholder="domain.com or paste URL…" aria-label="Domain to lock" style="min-width:240px;" />
+            <button type="submit" class="btn-primary">Lock domain</button>
+          </form>
+        </div>
+      </section>
+
+      <div class="workspace-bar">
+        <nav class="tab-strip" aria-label="Locked views">
+          <a href="locked.html" class="tab-item is-active" aria-current="page">
+            Hidden Links <span class="tab-badge">4</span>
+          </a>
+          <a href="#locked-albums" class="tab-item">
+            Private Albums <span class="tab-badge">1</span>
+          </a>
+        </nav>
+      </div>
+
+      <section class="link-grid" aria-label="Hidden links">
+        <article class="link-card" data-fav="true">
+          <div class="card-cover-wrap">
+            <div class="domain-placeholder domain-placeholder--midnight">
+              <span class="placeholder-tag" style="background: rgba(98,174,240,0.2); color:#ffffff;">Locked domain</span>
+              <span class="placeholder-host">private.example.com</span>
+            </div>
+            <span class="card-fav-badge" title="Favorite">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L12 16.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85L12 3.5z" /></svg>
+            </span>
+          </div>
+          <div class="card-body">
+            <div class="card-meta-row">
+              <span class="domain-pill">private.example.com</span>
+              <span>Created 21d ago</span>
+            </div>
+            <h2 class="card-title"><a href="#">Finance Tracker — Q4 Allocation Sheet</a></h2>
+            <p class="card-summary">Monthly runway projections and savings ledger kept strictly in private space.</p>
+            <div class="album-pills-row">
+              <span class="album-pill-prefix">In</span>
+              <span class="album-pill" style="background: var(--color-midnight-ink); color: #fff;">Private</span>
+            </div>
+            <div class="card-footer">
+              <a href="#" class="btn-ghost-cta">Open</a>
+              <div class="card-actions-icons">
+                <button type="button" class="btn-icon is-starred" aria-label="Favorite"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L12 16.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85L12 3.5z" /></svg></button>
+                <button type="button" class="btn-icon" aria-label="Edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M16.86 4.49l1.69-1.69a1.875 1.875 0 112.65 2.65L10.58 16.07a4.5 4.5 0 01-1.9 1.13L6 18l.8-2.69a4.5 4.5 0 011.13-1.9l8.93-8.92z" /></svg></button>
+                <button type="button" class="btn-icon is-danger" aria-label="Delete"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4.75 5.75h14.5M9.5 5.75V4.5A1 1 0 0110.5 3.5h3a1 1 0 011 1v1.25M6 5.75l.9 13a2 2 0 002 1.85h6.2a2 2 0 002-1.85l.9-13" /></svg></button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="link-card">
+          <div class="card-cover-wrap">
+            <div class="domain-placeholder domain-placeholder--midnight">
+              <span class="placeholder-tag" style="background: rgba(98,174,240,0.2); color:#ffffff;">Locked domain</span>
+              <span class="placeholder-host">secret.internal</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta-row">
+              <span class="domain-pill">secret.internal</span>
+              <span>Created 22d ago</span>
+            </div>
+            <h2 class="card-title"><a href="#">Internal Keys Rotation Runbook</a></h2>
+            <p class="card-summary">Quarterly token rotation steps for staging and production environments.</p>
+            <div class="album-pills-row">
+              <span class="album-pill-prefix">In</span>
+              <span class="album-pill" style="background: var(--color-midnight-ink); color: #fff;">Private</span>
+            </div>
+            <div class="card-footer">
+              <a href="#" class="btn-ghost-cta">Open</a>
+              <div class="card-actions-icons">
+                <button type="button" class="btn-icon" aria-label="Favorite"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L12 16.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85L12 3.5z" /></svg></button>
+                <button type="button" class="btn-icon" aria-label="Edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M16.86 4.49l1.69-1.69a1.875 1.875 0 112.65 2.65L10.58 16.07a4.5 4.5 0 01-1.9 1.13L6 18l.8-2.69a4.5 4.5 0 011.13-1.9l8.93-8.92z" /></svg></button>
+                <button type="button" class="btn-icon is-danger" aria-label="Delete"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4.75 5.75h14.5M9.5 5.75V4.5A1 1 0 0110.5 3.5h3a1 1 0 011 1v1.25M6 5.75l.9 13a2 2 0 002 1.85h6.2a2 2 0 002-1.85l.9-13" /></svg></button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

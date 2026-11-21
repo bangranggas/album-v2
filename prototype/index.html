@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Links — Link Collector (Design Prototype)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Pure CSS Dark Mode Toggle -->
+  <input type="checkbox" id="theme-dark" class="css-toggle-input" />
+
+  <div class="app-shell">
+    <!-- Prototype Screen Switcher -->
+    <div class="proto-strip" aria-label="Prototype navigation">
+      <span><strong>Pure HTML + CSS Prototype</strong> · Design System: Notion Warm Paper</span>
+      <nav class="proto-strip-links">
+        <a href="index.html" class="proto-chip is-current">Links (/)</a>
+        <a href="albums.html" class="proto-chip">Albums (?tab=albums)</a>
+        <a href="album-detail.html" class="proto-chip">Album Detail</a>
+        <a href="locked.html" class="proto-chip">Locked Vault (/locked)</a>
+        <a href="unlock.html" class="proto-chip">Unlock (/locked/unlock)</a>
+        <a href="docs.html" class="proto-chip">Docs (/docs)</a>
+        <a href="login.html" class="proto-chip">Sign In (/login)</a>
+      </nav>
+    </div>
+
+    <!-- Sticky 64px Navbar -->
+    <header class="site-header">
+      <nav class="nav-inner" aria-label="Main">
+        <a href="index.html" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+          </span>
+          <span>Link Collector</span>
+        </a>
+
+        <div class="nav-center">
+          <a href="index.html" class="nav-link is-active" aria-current="page">Links</a>
+          <a href="albums.html" class="nav-link">Albums</a>
+          <a href="docs.html" class="nav-link">Docs</a>
+        </div>
+
+        <div class="nav-actions">
+          <label for="theme-dark" class="theme-toggle-btn" title="Toggle Dark Mode">
+            <span class="theme-icon-moon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" /></svg>
+            </span>
+            <span class="theme-icon-sun" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+            </span>
+            <span class="theme-label-dark">Dark</span>
+            <span class="theme-label-light">Light</span>
+          </label>
+          <a href="locked.html" class="btn-ghost-text" title="Locked Vault">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7.5 10.5V8a4.5 4.5 0 019 0v2.5" />
+              <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
+            </svg>
+            Vault
+          </a>
+          <span class="nav-divider" aria-hidden="true"></span>
+          <a href="login.html" class="btn-outlined">Sign out</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-main">
+      <!-- Pure CSS Interactive State Inputs -->
+      <input type="radio" name="view-mode" id="view-grid" class="css-toggle-input" checked />
+      <input type="radio" name="view-mode" id="view-list" class="css-toggle-input" />
+      <input type="radio" name="sort-mode" id="sort-created" class="css-toggle-input" checked />
+      <input type="radio" name="sort-mode" id="sort-updated" class="css-toggle-input" />
+      <input type="checkbox" id="filter-fav" class="css-toggle-input" />
+      <input type="checkbox" id="modal-filter-open" class="css-toggle-input" />
+
+      <!-- Compact Editorial Page Header -->
+      <section class="page-hero">
+        <div class="page-hero-copy">
+          <div class="eyebrow-row">
+            <span class="eyebrow-pill">Workspace · Public Shelf</span>
+          </div>
+          <h1 class="page-title">
+            Saved links, <span class="hero-pill">Curated</span> for later.
+          </h1>
+          <p class="editorial-subhead">
+            Captured in one click from your browser or added by hand—organised into albums on your shelf.
+          </p>
+        </div>
+
+        <div class="hero-meta-cluster">
+          <div class="marks-row" aria-hidden="true">
+            <span class="char-mark char-mark--blue">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <circle cx="9" cy="10" r="1.5" fill="#111" />
+                <circle cx="15" cy="10" r="1.5" fill="#111" />
+                <path d="M8.5 14.5c1.2 1.6 5.8 1.6 7 0" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="char-mark char-mark--coral">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M7.5 10.5l2-1.5 1 1.5" stroke="#111" stroke-width="1.6" stroke-linecap="round" />
+                <circle cx="15" cy="10" r="1.5" fill="#111" />
+                <path d="M9 15c1.5 1 4.5 1 6 0" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="char-mark char-mark--marigold">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <circle cx="9" cy="10" r="1.5" fill="#111" />
+                <circle cx="15" cy="10" r="1.5" fill="#111" />
+                <circle cx="12" cy="15" r="1.8" fill="#f64932" />
+              </svg>
+            </span>
+            <span class="char-mark char-mark--sky">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <circle cx="9" cy="11" r="1.4" fill="#111" />
+                <circle cx="15" cy="11" r="1.4" fill="#111" />
+                <path d="M9 15.5c1.5 1.2 4.5 1.2 6 0" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </span>
+          </div>
+          <span class="count-pill">
+            <span class="count-dot" aria-hidden="true"></span>
+            19 visible links · 6 shown in prototype
+          </span>
+        </div>
+      </section>
+
+      <div class="view-shell">
+        <div class="workspace-bar">
+          <nav class="tab-strip" aria-label="Views">
+            <a href="index.html" class="tab-item is-active" aria-current="page">
+              Links <span class="tab-badge">19</span>
+            </a>
+            <a href="albums.html" class="tab-item">
+              Albums <span class="tab-badge">5</span>
+            </a>
+          </nav>
+
+          <span class="field-hint">Tip: Click any card cover to select for bulk filing, or test Filter, Grid/List &amp; Dark mode.</span>
+        </div>
+
+        <!-- Collapsible + Add Link Form -->
+        <details class="disclosure-panel">
+          <summary class="btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Add link
+          </summary>
+
+          <form class="white-card" action="#added" method="get">
+            <div class="form-grid">
+              <label class="form-field">
+                <span class="field-label">URL *</span>
+                <input type="url" class="input-control" placeholder="https://example.com/article" required />
+              </label>
+              <label class="form-field">
+                <span class="field-label">Title</span>
+                <input type="text" class="input-control" placeholder="Optional — derived from the URL" />
+              </label>
+              <label class="form-field form-field--full">
+                <span class="field-label">Thumbnail URL</span>
+                <input type="url" class="input-control" placeholder="Optional image URL (og:image)" />
+              </label>
+              <label class="form-field form-field--full">
+                <span class="field-label">Summary</span>
+                <textarea rows="2" class="input-control" placeholder="Optional — what this link is about (max 20 words)"></textarea>
+                <span class="field-hint">0 / 20 words · Upserts automatically if URL already exists</span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Save link</button>
+              <button type="reset" class="btn-ghost-text">Clear</button>
+            </div>
+          </form>
+        </details>
+
+        <!-- Filter & View Toolbar -->
+        <section class="filter-bar" aria-label="Search and filter links">
+          <div class="filter-search-group">
+            <label for="link-search" class="field-label">Search links</label>
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="M16 16l4.5 4.5" />
+              </svg>
+              <input id="link-search" type="search" class="input-control" placeholder="Title, url, summary, or domain…" />
+            </div>
+          </div>
+
+          <div class="filter-control-group">
+            <span class="field-label">Filter</span>
+            <label for="modal-filter-open" class="filter-trigger">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 5.5h16l-6.25 7.3v5.2L10.25 20v-7.2L4 5.5z" />
+              </svg>
+              Filter
+              <span class="filter-badge">2</span>
+            </label>
+          </div>
+
+          <div class="filter-control-group">
+            <span class="field-label">Sort</span>
+            <div class="segmented" role="group" aria-label="Sort order">
+              <label for="sort-created" class="seg-btn">
+                Created
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14m-5-5l5 5 5-5" />
+                </svg>
+              </label>
+              <label for="sort-updated" class="seg-btn">Updated</label>
+            </div>
+          </div>
+
+          <div class="filter-control-group">
+            <span class="field-label">View</span>
+            <div class="segmented" role="group" aria-label="View mode">
+              <label for="view-grid" class="seg-btn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="4" y="4" width="7" height="7" rx="1" />
+                  <rect x="13" y="4" width="7" height="7" rx="1" />
+                  <rect x="4" y="13" width="7" height="7" rx="1" />
+                  <rect x="13" y="13" width="7" height="7" rx="1" />
+                </svg>
+                Grid
+              </label>
+              <label for="view-list" class="seg-btn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                  <path d="M9 6h11M9 12h11M9 18h11" />
+                  <circle cx="4.5" cy="6" r="1" fill="currentColor" />
+                  <circle cx="4.5" cy="12" r="1" fill="currentColor" />
+                  <circle cx="4.5" cy="18" r="1" fill="currentColor" />
+                </svg>
+                List
+              </label>
+            </div>
+          </div>
+
+          <div class="filter-control-group">
+            <span class="field-label">Show</span>
+            <label for="filter-fav" class="fav-toggle-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L12 16.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85L12 3.5z" />
+              </svg>
+              Favorites
+            </label>
+          </div>
+
+          <a href="unlock.html" class="vault-link-btn" title="Open Locked Vault">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7.5 10.5V8a4.5 4.5 0 019 0v2.5" />
+              <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
+            </svg>
+            Locked area
+          </a>
+        </section>
+
+        <!-- Selection Form -->
+        <form class="selection-form">
+          <div class="grid-meta-bar">
+            <span>Showing <strong>6</strong> representative links (active filters: exclude <span class="inline-code">archive.example.com</span>)</span>
+            <button type="reset" class="btn-outlined">Clear selection</button>
+          </div>
+
+          <!-- ==================== GRID VIEW ==================== -->
+          <section class="link-grid" aria-label="Links grid">
+            <!-- Card 1 -->
+            <article class="link-card" data-fav="true">
+              <div class="card-cover-wrap">
+                <input type="checkbox" id="sel-1" class="card-select-input" aria-label="Select vercel/next.js" />
+                <label for="sel-1" class="card-cover-label">
+                  <svg class="card-cover-svg" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect width="320" height="180" fill="#e6f3fe" />
+                    <rect x="24" y="22" width="272" height="136" rx="10" fill="#ffffff" stroke="rgba(0,0,0,0.08)" />
+                    <circle cx="44" cy="40" r="5" fill="#f64932" />
+                    <circle cx="60" cy="40" r="5" fill="#ffb110" />
+                    <circle cx="76" cy="40" r="5" fill="#62aef0" />
+                    <rect x="38" y="60" width="120" height="12" rx="6" fill="#02093a" />
+                    <rect x="38" y="82" width="200" height="8" rx="4" fill="#e6f3fe" />
+                    <rect x="38" y="96" width="160" height="8" rx="4" fill="#f6f5f4" />
+                    <rect x="38" y="120" width="76" height="22" rx="6" fill="#0075de" />
+                    <rect x="124" y="120" width="76" height="22" rx="6" fill="#f6f5f4" />
+                  </svg>
+                </label>
+                <span class="card-fav-badge" title="Favorite">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L12 16.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85L12 3.5z" /></svg>
+                </span>
+              </div>
+
+              <div class="card-body">
+                <div class="card-meta-row">
+                  <span class="domain-pill">code.example.com</span>
+                  <span>Created 3d ago · Updated 1d ago</span>
+                </div>
+
+                <h2 class="card-title">
+                  <a href="https://code.example.com/vercel/next.js" target="_blank" rel="noopener noreferrer">
+                    vercel/next.js — The React Framework for Production
+                  </a>
+                </h2>
+
+                <p class="card-summary">
+                  App Router server components, streaming SSR, and static asset conventions reference.
+                </p>
+
+                <div class="album-pills-row">
+                  <span class="album-pill-prefix">In</span>
+                  <a href="album-detail.html" class="album-pill">Work</a>
+                  <a href="album-detail.html" class="album-pill">Reading List</a>
+                </div>
+
+                <div class="card-footer">
+                  <a href="https://code.example.com/vercel/next.js" target="_blank" rel="noopener noreferrer" class="btn-ghost-cta">
+                    Open
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+                  </a>
+
+                  <div class="card-actions-icons">
+                    <button type="button" class="btn-icon is-starred" title="Unstar favorite" aria-label="Favorite">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L12 16.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85L12 3.5z" /></svg>
+                    </button>
+
+                    <details class="card-popover">
+                      <summary class="btn-icon" title="Add to album" aria-label="Add to album">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 6.75A1.75 1.75 0 015.5 5h3.6c.55 0 1.07.26 1.4.7l.9 1.2c.33.44.85.7 1.4.7h5.7a1.75 1.75 0 011.75 1.75v8.9A1.75 1.75 0 0118.5 20h-13a1.75 1.75 0 01-1.75-1.75V6.75z" /></svg>
+                      </summary>
+                      <div class="popover-menu">
+                        <p class="popover-title">File into albums</p>
+                        <ul class="popover-checklist">
+                          <li><label class="popover-check-item"><input type="checkbox" checked /> Work</label></li>
+                          <li><label class="popover-check-item"><input type="checkbox" checked /> Reading List</label></li>
+                          <li><label class="popover-check-item"><input type="checkbox" /> Inspiration</label></li>
+                          <li><label class="popover-check-item"><input type="checkbox" /> Anime</label></li>
+                        </ul>
+                        <div class="popover-divider"></div>
+                        <input type="text" class="input-control" placeholder="+ New album…" />
+                      </div>
+                    </details>
+
+                    <details class="card-popover">
+                      <summary class="btn-icon" title="Edit link" aria-label="Edit link">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.86 4.49l1.69-1.69a1.875 1.875 0 112.65 2.65L10.58 16.07a4.5 4.5 0 01-1.9 1.13L6 18l.8-2.69a4.5 4.5 0 011.13-1.9l8.93-8.92z" /></svg>
+                      </summary>
+                      <div class="popover-menu" style="width: 270px;">
+                        <p class="popover-title">Edit link</p>
+                        <div class="form-field" style="margin-bottom:8px;">
+                          <input type="text" class="input-control" value="vercel/next.js — The React Framework" aria-label="Edit title" />
+                        </div>
+                        <div class="form-field" style="margin-bottom:8px;">
+                          <input type="url" class="input-control" value="https://code.example.com/vercel/next.js" aria-label="Edit URL" />
+                        </div>
+                        <button type="button" class="btn-primary" style="width:100%;">Save changes</button>
+                      </div>
+                    </details>
+
+                    <details class="card-popover">
+                      <summary class="btn-icon is-danger" title="Delete link" aria-label="Delete link">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.75 5.75h14.5M9.5 5.75V4.5A1 1 0 0110.5 3.5h3a1 1 0 011 1v1.25M6 5.75l.9 13a2 2 0 002 1.85h6.2a2 2 0 002-1.85l.9-13" /></svg>
+                      </summary>
+                      <div class="popover-menu">
+                        <p class="popover-title">Delete this link?</p>
+                        <p class="popover-confirm-copy">This removes the link and its album memberships permanently.</p>
+                        <button type="button" class="btn-danger-solid">Confirm delete</button>
+                      </div>
+                    </details>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article class="link-card" data-fav="true">
+              <div class="card-cover-wrap">
+                <input type="checkbox" id="sel-2" class="card-select-input" aria-label="Select Anime Opening Compilation 2026" />
+                <label for="sel-2" class="card-cover-label">
+                  <svg class="card-cover-svg" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect width="320" height="180" fill="#ffb110" />
+                    <circle cx="160" cy="90" r="34" fill="#ffffff" />
+                    <path d="M150 76l26 14-26 14V76z" fill="#02093a" />
+                    <rect x="24" y="142" width="120" height="8" rx="4" fill="#02093a" opacity="0.25" />
+                    <rect x="24" y="142" width="70" height="8" rx="4" fill="#ffffff" />
+                  </svg>
+                </label>
+                <span class="card-fav-badge" title="Favorite">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L12 16.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85L12 3.5z" /></svg>
+                </span>
+              </div>
+
+              <div class="card-body">
+                <div class="card-meta-row">
+                  <span class="domain-pill">media.example.com</span>
+                  <span>Created 1d ago</span>
+                </div>
+
+                <h2 class="card-title">
+                  <a href="https://media.example.com/watch/anime-opening" target="_blank" rel="noopener noreferrer">
+                    Anime Opening Compilation 2026
+                  </a>
+                </h2>
+
+                <p class="card-summary">
+                  High-frame-rate storyboard cuts and kinetic typography references from winter season releases.
+                </p>
+
+                <div class="album-pills-row">
+                  <span class="album-pill-prefix">In</span>
+                  <a href="album-detail.html" class="album-pill">Anime</a>
+                </div>
+
+                <div class="card-footer">
+                  <a href="https://media.example.com/watch/anime-opening" target="_blank" rel="noopener noreferrer" class="btn-ghost-cta">
+                    Open
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+                  </a>
+                  <div class="card-actions-icons">
+                    <button type="button" class="btn-icon is-starred" title="Unstar favorite" aria-label="Favorite"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L12 16.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85L12 3.5z" /></svg></button>
+                    <button type="button" class="btn-icon" title="Add to album" aria-label="Add to album"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 6.75A1.75 1.75 0 015.5 5h3.6c.55 0 1.07.26 1.4.7l.9 1.2c.33.44.85.7 1.4.7h5.7a1.75 1.75 0 011.75 1.75v8.9A1.75 1.75 0 0118.5 20h-13a1.75 1.75 0 01-1.75-1.75V6.75z" /></svg></button>
+                    <button type="button" class="btn-icon" title="Edit link" aria-label="Edit link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.86 4.49l1.69-1.69a1.875 1.875 0 112.65 2.65L10.58 16.07a4.5 4.5 0 01-1.9 1.13L6 18l.8-2.69a4.5 4.5 0 011.13-1.9l8.93-8.92z" /></svg></button>
+                    <button type="button" class="btn-icon is-danger" title="Delete link" aria-label="Delete link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.75 5.75h14.5M9.5 5.75V4.5A1 1 0 0110.5 3.5h3a1 1 0 011 1v1.25M6 5.75l.9 13a2 2 0 002 1.85h6.2a2 2 0 002-1.85l.9-13" /></svg></button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 3 -->
+            <article class="link-card" data-fav="false">
+              <div class="card-cover-wrap">
+                <input type="checkbox" id="sel-3" class="card-select-input" aria-label="Select Design Systems Talk" />
+                <label for="sel-3" class="card-cover-label">
+                  <div class="domain-placeholder domain-placeholder--peach">
+                    <span class="placeholder-tag">No preview image</span>
+                    <span class="placeholder-host">design.example.com</span>
+                  </div>
+                </label>
+              </div>
+
+              <div class="card-body">
+                <div class="card-meta-row">
+                  <span class="domain-pill">design.example.com</span>
+                  <span>Created 14d ago</span>
+                </div>
+
+                <h2 class="card-title">
+                  <a href="https://design.example.com/file/design-system" target="_blank" rel="noopener noreferrer">
+                    Design System — Components &amp; Tokens File
+                  </a>
+                </h2>
+
+                <p class="card-summary">
+                  Warm paper surfaces, hairline borders, and single-commitment primary CTA rules.
+                </p>
+
+                <div class="album-pills-row">
+                  <span class="album-pill-prefix">In</span>
+                  <a href="album-detail.html" class="album-pill">Work</a>
+                  <a href="album-detail.html" class="album-pill">Inspiration</a>
+                  <span class="album-pill album-pill--more" title="Reading List, Later">+2</span>
+                </div>
+
+                <div class="card-footer">
+                  <a href="https://design.example.com/file/design-system" target="_blank" rel="noopener noreferrer" class="btn-ghost-cta">
+                    Open
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+                  </a>
+                  <div class="card-actions-icons">
+                    <button type="button" class="btn-icon" title="Star favorite" aria-label="Favorite"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L12 16.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85L12 3.5z" /></svg></button>
+                    <button type="button" class="btn-icon" title="Add to album" aria-label="Add to album"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 6.75A1.75 1.75 0 015.5 5h3.6c.55 0 1.07.26 1.4.7l.9 1.2c.33.44.85.7 1.4.7h5.7a1.75 1.75 0 011.75 1.75v8.9A1.75 1.75 0 0118.5 20h-13a1.75 1.75 0 01-1.75-1.75V6.75z" /></svg></button>
+                    <button type="button" class="btn-icon" title="Edit link" aria-label="Edit link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.86 4.49l1.69-1.69a1.875 1.875 0 112.65 2.65L10.58 16.07a4.5 4.5 0 01-1.9 1.13L6 18l.8-2.69a4.5 4.5 0 011.13-1.9l8.93-8.92z" /></svg></button>
+                    <button type="button" class="btn-icon is-danger" title="Delete link" aria-label="Delete link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.75 5.75h14.5M9.5 5.75V4.5A1 1 0 0110.5 3.5h3a1 1 0 011 1v1.25M6 5.75l.9 13a2 2 0 002 1.85h6.2a2 2 0 002-1.85l.9-13" /></svg></button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 4 -->
+            <article class="link-card" data-fav="true">
+              <div class="card-cover-wrap">
+                <input type="checkbox" id="sel-4" class="card-select-input" aria-label="Select Running SQLite in Production" />
+                <label for="sel-4" class="card-cover-label">
+                  <svg class="card-cover-svg" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect width="320" height="180" fill="#f64932" />
+                    <rect x="32" y="26" width="256" height="128" rx="10" fill="#ffffff" />
+                    <rect x="48" y="46" width="90" height="14" rx="7" fill="#02093a" />
+                    <rect x="48" y="72" width="210" height="10" rx="5" fill="#f6f5f4" />
+                    <rect x="48" y="90" width="180" height="10" rx="5" fill="#f6f5f4" />
+                    <rect x="48" y="114" width="60" height="22" rx="11" fill="#ffb110" />
+                    <rect x="116" y="114" width="60" height="22" rx="11" fill="#e6f3fe" />
+                  </svg>
+                </label>
+                <span class="card-fav-badge" title="Favorite">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L12 16.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85L12 3.5z" /></svg>
+                </span>
+              </div>
+
+              <div class="card-body">
+                <div class="card-meta-row">
+                  <span class="domain-pill">blog.example.com</span>
+                  <span>Created 8d ago</span>
+                </div>
+
+                <h2 class="card-title">
+                  <a href="https://blog.example.com/sqlite-in-production" target="_blank" rel="noopener noreferrer">
+                    Running SQLite &amp; libSQL in Production
+                  </a>
+                </h2>
+
+                <p class="card-summary">
+                  WAL mode tuning, edge replicas, and zero-ops single-file backups on free tiers.
+                </p>
+
+                <div class="album-pills-row">
+                  <span class="album-pill-prefix">In</span>
+                  <a href="album-detail.html" class="album-pill">Reading List</a>
+                </div>
+
+                <div class="card-footer">
+                  <a href="https://blog.example.com/sqlite-in-production" target="_blank" rel="noopener noreferrer" class="btn-ghost-cta">
+                    Open
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+                  </a>
+                  <div class="card-actions-icons">
+                    <button type="button" class="btn-icon is-starred" title="Unstar favorite" aria-label="Favorite"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L12 16.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85L12 3.5z" /></svg></button>
+                    <button type="button" class="btn-icon" title="Add to album" aria-label="Add to album"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 6.75A1.75 1.75 0 015.5 5h3.6c.55 0 1.07.26 1.4.7l.9 1.2c.33.44.85.7 1.4.7h5.7a1.75 1.75 0 011.75 1.75v8.9A1.75 1.75 0 0118.5 20h-13a1.75 1.75 0 01-1.75-1.75V6.75z" /></svg></button>
+                    <button type="button" class="btn-icon" title="Edit link" aria-label="Edit link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.86 4.49l1.69-1.69a1.875 1.875 0 112.65 2.65L10.58 16.07a4.5 4.5 0 01-1.9 1.13L6 18l.8-2.69a4.5 4.5 0 011.13-1.9l8.93-8.92z" /></svg></button>
+                    <button type="button" class="btn-icon is-danger" title="Delete link" aria-label="Delete link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.75 5.75h14.5M9.5 5.75V4.5A1 1 0 0110.5 3.5h3a1 1 0 011 1v1.25M6 5.75l.9 13a2 2 0 002 1.85h6.2a2 2 0 002-1.85l.9-13" /></svg></button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 5 -->
+            <article class="link-card" data-fav="false">
+              <div class="card-cover-wrap">
+                <input type="checkbox" id="sel-5" class="card-select-input" aria-label="Select tursodatabase/libsql" />
+                <label for="sel-5" class="card-cover-label">
+                  <div class="domain-placeholder domain-placeholder--sky">
+                    <span class="placeholder-tag">Loose link</span>
+                    <span class="placeholder-host">code.example.com</span>
+                  </div>
+                </label>
+              </div>
+
+              <div class="card-body">
+                <div class="card-meta-row">
+                  <span class="domain-pill">code.example.com</span>
+                  <span>Created 5d ago</span>
+                </div>
+
+                <h2 class="card-title">
+                  <a href="https://code.example.com/tursodatabase/libsql" target="_blank" rel="noopener noreferrer">
+                    tursodatabase/libsql — Open-source SQLite for the Edge
+                  </a>
+                </h2>
+
+                <p class="card-summary">
+                  Fork of SQLite with HTTP client protocol and embedded replicas.
+                </p>
+
+                <div class="album-pills-row">
+                  <span class="album-pill-prefix">Not in any album yet</span>
+                </div>
+
+                <div class="card-footer">
+                  <a href="https://code.example.com/tursodatabase/libsql" target="_blank" rel="noopener noreferrer" class="btn-ghost-cta">
+                    Open
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+                  </a>
+                  <div class="card-actions-icons">
+                    <button type="button" class="btn-icon" title="Star favorite" aria-label="Favorite"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L12 16.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85L12 3.5z" /></svg></button>
+                    <button type="button" class="btn-icon" title="Add to album" aria-label="Add to album"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 6.75A1.75 1.75 0 015.5 5h3.6c.55 0 1.07.26 1.4.7l.9 1.2c.33.44.85.7 1.4.7h5.7a1.75 1.75 0 011.75 1.75v8.9A1.75 1.75 0 0118.5 20h-13a1.75 1.75 0 01-1.75-1.75V6.75z" /></svg></button>
+                    <button type="button" class="btn-icon" title="Edit link" aria-label="Edit link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.86 4.49l1.69-1.69a1.875 1.875 0 112.65 2.65L10.58 16.07a4.5 4.5 0 01-1.9 1.13L6 18l.8-2.69a4.5 4.5 0 011.13-1.9l8.93-8.92z" /></svg></button>
+                    <button type="button" class="btn-icon is-danger" title="Delete link" aria-label="Delete link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.75 5.75h14.5M9.5 5.75V4.5A1 1 0 0110.5 3.5h3a1 1 0 011 1v1.25M6 5.75l.9 13a2 2 0 002 1.85h6.2a2 2 0 002-1.85l.9-13" /></svg></button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 6 -->
+            <article class="link-card" data-fav="false">
+              <div class="card-cover-wrap">
+                <input type="checkbox" id="sel-6" class="card-select-input" aria-label="Select Card Grid Explorations" />
+                <label for="sel-6" class="card-cover-label">
+                  <svg class="card-cover-svg" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect width="320" height="180" fill="#62aef0" />
+                    <rect x="26" y="28" width="82" height="124" rx="8" fill="#ffffff" />
+                    <rect x="119" y="28" width="82" height="124" rx="8" fill="#ffffff" />
+                    <rect x="212" y="28" width="82" height="124" rx="8" fill="#ffffff" />
+                    <rect x="36" y="42" width="44" height="14" rx="7" fill="#ffb110" />
+                    <rect x="129" y="42" width="44" height="14" rx="7" fill="#e6f3fe" />
+                    <rect x="222" y="42" width="44" height="14" rx="7" fill="#f6d5b8" />
+                    <rect x="36" y="66" width="62" height="8" rx="4" fill="#f6f5f4" />
+                    <rect x="129" y="66" width="62" height="8" rx="4" fill="#f6f5f4" />
+                    <rect x="222" y="66" width="62" height="8" rx="4" fill="#f6f5f4" />
+                  </svg>
+                </label>
+              </div>
+
+              <div class="card-body">
+                <div class="card-meta-row">
+                  <span class="domain-pill">design.example.com</span>
+                  <span>Created 13d ago</span>
+                </div>
+
+                <h2 class="card-title">
+                  <a href="https://design.example.com/shots/cards" target="_blank" rel="noopener noreferrer">
+                    Card Grid Explorations — Tactile Editorial Layouts
+                  </a>
+                </h2>
+
+                <p class="card-summary">
+                  Grid density studies comparing hairline borders against elevated card patterns.
+                </p>
+
+                <div class="album-pills-row">
+                  <span class="album-pill-prefix">In</span>
+                  <a href="album-detail.html" class="album-pill">Inspiration</a>
+                </div>
+
+                <div class="card-footer">
+                  <a href="https://design.example.com/shots/cards" target="_blank" rel="noopener noreferrer" class="btn-ghost-cta">
+                    Open
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+                  </a>
+                  <div class="card-actions-icons">
+                    <button type="button" class="btn-icon" title="Star favorite" aria-label="Favorite"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L12 16.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85L12 3.5z" /></svg></button>
+                    <button type="button" class="btn-icon" title="Add to album" aria-label="Add to album"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 6.75A1.75 1.75 0 015.5 5h3.6c.55 0 1.07.26 1.4.7l.9 1.2c.33.44.85.7 1.4.7h5.7a1.75 1.75 0 011.75 1.75v8.9A1.75 1.75 0 0118.5 20h-13a1.75 1.75 0 01-1.75-1.75V6.75z" /></svg></button>
+                    <button type="button" class="btn-icon" title="Edit link" aria-label="Edit link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.86 4.49l1.69-1.69a1.875 1.875 0 112.65 2.65L10.58 16.07a4.5 4.5 0 01-1.9 1.13L6 18l.8-2.69a4.5 4.5 0 011.13-1.9l8.93-8.92z" /></svg></button>
+                    <button type="button" class="btn-icon is-danger" title="Delete link" aria-label="Delete link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.75 5.75h14.5M9.5 5.75V4.5A1 1 0 0110.5 3.5h3a1 1 0 011 1v1.25M6 5.75l.9 13a2 2 0 002 1.85h6.2a2 2 0 002-1.85l.9-13" /></svg></button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- ==================== LIST VIEW ==================== -->
+          <section class="link-list-wrap" aria-label="Links list">
+            <table class="link-table">
+              <thead>
+                <tr>
+                  <th style="width: 36px;"></th>
+                  <th>Title &amp; Summary</th>
+                  <th style="width: 170px;">Domain</th>
+                  <th style="width: 190px;">Albums</th>
+                  <th style="width: 100px;">Created</th>
+                  <th style="width: 100px;">Updated</th>
+                  <th style="width: 140px; text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="link-row" data-fav="true">
+                  <td><input type="checkbox" class="card-select-input" style="position:static;" aria-label="Select vercel/next.js row" /></td>
+                  <td>
+                    <a href="https://code.example.com/vercel/next.js" target="_blank" rel="noopener noreferrer" class="table-title-link">
+                      ★ vercel/next.js — The React Framework for Production
+                    </a>
+                    <p class="table-summary">App Router server components, streaming SSR, and static asset conventions reference.</p>
+                  </td>
+                  <td><span class="domain-pill">code.example.com</span></td>
+                  <td>
+                    <a href="album-detail.html" class="album-pill">Work</a>
+                    <a href="album-detail.html" class="album-pill">Reading List</a>
+                  </td>
+                  <td>3d ago</td>
+                  <td>1d ago</td>
+                  <td style="text-align:right;"><a href="https://code.example.com/vercel/next.js" target="_blank" rel="noopener noreferrer" class="btn-outlined">Open</a></td>
+                </tr>
+                <tr class="link-row" data-fav="true">
+                  <td><input type="checkbox" class="card-select-input" style="position:static;" aria-label="Select Anime Opening row" /></td>
+                  <td>
+                    <a href="https://media.example.com/watch/anime-opening" target="_blank" rel="noopener noreferrer" class="table-title-link">
+                      ★ Anime Opening Compilation 2026
+                    </a>
+                    <p class="table-summary">High-frame-rate storyboard cuts and kinetic typography references.</p>
+                  </td>
+                  <td><span class="domain-pill">media.example.com</span></td>
+                  <td><a href="album-detail.html" class="album-pill">Anime</a></td>
+                  <td>1d ago</td>
+                  <td>—</td>
+                  <td style="text-align:right;"><a href="https://media.example.com/watch/anime-opening" target="_blank" rel="noopener noreferrer" class="btn-outlined">Open</a></td>
+                </tr>
+                <tr class="link-row" data-fav="false">
+                  <td><input type="checkbox" class="card-select-input" style="position:static;" aria-label="Select Design System row" /></td>
+                  <td>
+                    <a href="https://design.example.com/file/design-system" target="_blank" rel="noopener noreferrer" class="table-title-link">
+                      Design System — Components &amp; Tokens File
+                    </a>
+                    <p class="table-summary">Warm paper surfaces, hairline borders, and single-commitment primary CTA rules.</p>
+                  </td>
+                  <td><span class="domain-pill">design.example.com</span></td>
+                  <td>
+                    <a href="album-detail.html" class="album-pill">Work</a>
+                    <a href="album-detail.html" class="album-pill">Inspiration</a>
+                  </td>
+                  <td>14d ago</td>
+                  <td>—</td>
+                  <td style="text-align:right;"><a href="https://design.example.com/file/design-system" target="_blank" rel="noopener noreferrer" class="btn-outlined">Open</a></td>
+                </tr>
+                <tr class="link-row" data-fav="true">
+                  <td><input type="checkbox" class="card-select-input" style="position:static;" aria-label="Select SQLite row" /></td>
+                  <td>
+                    <a href="https://blog.example.com/sqlite-in-production" target="_blank" rel="noopener noreferrer" class="table-title-link">
+                      ★ Running SQLite &amp; libSQL in Production
+                    </a>
+                    <p class="table-summary">WAL mode tuning, edge replicas, and zero-ops single-file backups.</p>
+                  </td>
+                  <td><span class="domain-pill">blog.example.com</span></td>
+                  <td><a href="album-detail.html" class="album-pill">Reading List</a></td>
+                  <td>8d ago</td>
+                  <td>—</td>
+                  <td style="text-align:right;"><a href="https://blog.example.com/sqlite-in-production" target="_blank" rel="noopener noreferrer" class="btn-outlined">Open</a></td>
+                </tr>
+                <tr class="link-row" data-fav="false">
+                  <td><input type="checkbox" class="card-select-input" style="position:static;" aria-label="Select libsql row" /></td>
+                  <td>
+                    <a href="https://code.example.com/tursodatabase/libsql" target="_blank" rel="noopener noreferrer" class="table-title-link">
+                      tursodatabase/libsql — Open-source SQLite for the Edge
+                    </a>
+                    <p class="table-summary">Fork of SQLite with HTTP client protocol and embedded replicas.</p>
+                  </td>
+                  <td><span class="domain-pill">code.example.com</span></td>
+                  <td><span class="field-hint">Not in album</span></td>
+                  <td>5d ago</td>
+                  <td>—</td>
+                  <td style="text-align:right;"><a href="https://code.example.com/tursodatabase/libsql" target="_blank" rel="noopener noreferrer" class="btn-outlined">Open</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <!-- ==================== FLOATING BULK SELECTION BAR ==================== -->
+          <aside class="selection-bar" aria-label="Bulk selection actions">
+            <span class="selection-status">Selected links ready to file</span>
+
+            <details class="card-popover">
+              <summary class="btn-primary">Add to album</summary>
+              <div class="popover-menu" style="left: 0; right: auto;">
+                <p class="popover-title">File selection into…</p>
+                <ul class="popover-checklist">
+                  <li><button type="button" class="btn-ghost-text" style="width:100%; justify-content:flex-start;">Anime</button></li>
+                  <li><button type="button" class="btn-ghost-text" style="width:100%; justify-content:flex-start;">Work</button></li>
+                  <li><button type="button" class="btn-ghost-text" style="width:100%; justify-content:flex-start;">Inspiration</button></li>
+                  <li><button type="button" class="btn-ghost-text" style="width:100%; justify-content:flex-start;">Reading List</button></li>
+                </ul>
+                <div class="popover-divider"></div>
+                <input type="text" class="input-control" placeholder="+ New album name…" />
+              </div>
+            </details>
+
+            <button type="reset" class="btn-ghost-text">Clear</button>
+          </aside>
+        </form>
+      </div>
+
+      <!-- ==================== REFINED MULTI-CATEGORY FILTER MODAL ==================== -->
+      <div class="modal-backdrop">
+        <label for="modal-filter-open" class="modal-dismiss-layer" aria-label="Close filter modal"></label>
+
+        <input type="radio" name="filter-cat" id="cat-domain" class="css-toggle-input" checked />
+        <input type="radio" name="filter-cat" id="cat-album" class="css-toggle-input" />
+
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="filter-modal-title">
+          <header class="modal-header">
+            <div class="modal-header-copy">
+              <h2 id="filter-modal-title" class="modal-title">Filter links</h2>
+              <p class="modal-subtitle">Checked items stay visible (Include); unchecked items are hidden (Exclude).</p>
+            </div>
+            <label for="modal-filter-open" class="btn-icon" aria-label="Close">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </label>
+          </header>
+
+          <div class="modal-body">
+            <nav class="modal-sidebar" aria-label="Filter categories">
+              <span class="modal-sidebar-label">Categories</span>
+              <label for="cat-domain" class="modal-cat-tab">
+                <span>Domain</span>
+                <span class="modal-cat-meta">
+                  <span class="filter-badge">1</span>
+                </span>
+              </label>
+              <label for="cat-album" class="modal-cat-tab">
+                <span>Album</span>
+                <span class="modal-cat-meta">
+                  <span class="filter-badge">1</span>
+                </span>
+              </label>
+
+              <div class="modal-sidebar-summary">
+                <strong>Active exclusions</strong><br />
+                1 domain, 1 album excluded
+              </div>
+            </nav>
+
+            <div class="modal-panel">
+              <!-- Domain Category Content -->
+              <div class="modal-cat-content modal-cat-content--domain">
+                <div class="modal-panel-toolbar">
+                  <div class="search-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="6.5" />
+                      <path d="M16 16l4.5 4.5" />
+                    </svg>
+                    <input type="search" class="input-control" placeholder="Search domains…" aria-label="Search domains" />
+                  </div>
+                  <label class="modal-all-toggle">
+                    <input type="checkbox" checked />
+                    Include all visible
+                  </label>
+                </div>
+
+                <div class="split-columns">
+                  <div class="split-box split-box--include">
+                    <div class="split-box-head">
+                      <span class="split-head-left">
+                        <span class="split-dot split-dot--include"></span>
+                        Include
+                      </span>
+                      <span class="split-count-pill">5</span>
+                    </div>
+                    <ul class="split-list">
+                      <li><label class="split-item"><span class="split-item-left"><input type="checkbox" checked /> <span>code.example.com</span></span><span class="tab-badge">3</span></label></li>
+                      <li><label class="split-item"><span class="split-item-left"><input type="checkbox" checked /> <span>design.example.com</span></span><span class="tab-badge">3</span></label></li>
+                      <li><label class="split-item"><span class="split-item-left"><input type="checkbox" checked /> <span>media.example.com</span></span><span class="tab-badge">3</span></label></li>
+                      <li><label class="split-item"><span class="split-item-left"><input type="checkbox" checked /> <span>blog.example.com</span></span><span class="tab-badge">2</span></label></li>
+                      <li><label class="split-item"><span class="split-item-left"><input type="checkbox" checked /> <span>news.example.com</span></span><span class="tab-badge">2</span></label></li>
+                    </ul>
+                  </div>
+
+                  <div class="split-box split-box--exclude">
+                    <div class="split-box-head">
+                      <span class="split-head-left">
+                        <span class="split-dot split-dot--exclude"></span>
+                        Exclude
+                      </span>
+                      <span class="split-count-pill">1</span>
+                    </div>
+                    <ul class="split-list">
+                      <li><label class="split-item"><span class="split-item-left"><input type="checkbox" /> <span>archive.example.com</span></span><span class="tab-badge">1</span></label></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Album Category Content -->
+              <div class="modal-cat-content modal-cat-content--album">
+                <div class="modal-panel-toolbar">
+                  <div class="search-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="6.5" />
+                      <path d="M16 16l4.5 4.5" />
+                    </svg>
+                    <input type="search" class="input-control" placeholder="Search albums…" aria-label="Search albums" />
+                  </div>
+                  <label class="modal-all-toggle">
+                    <input type="checkbox" checked />
+                    Include all visible
+                  </label>
+                </div>
+
+                <div>
+                  <input type="checkbox" id="filter-album-none" class="css-toggle-input" />
+                  <label for="filter-album-none" class="special-pill-label">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                      <path d="M3.75 6.75A1.75 1.75 0 015.5 5h3.6c.55 0 1.07.26 1.4.7l.9 1.2c.33.44.85.7 1.4.7h5.7a1.75 1.75 0 011.75 1.75v8.9A1.75 1.75 0 0118.5 20h-13a1.75 1.75 0 01-1.75-1.75V6.75z" />
+                    </svg>
+                    Only loose links (not in any album)
+                  </label>
+                </div>
+
+                <div class="split-columns">
+                  <div class="split-box split-box--include">
+                    <div class="split-box-head">
+                      <span class="split-head-left">
+                        <span class="split-dot split-dot--include"></span>
+                        Include
+                      </span>
+                      <span class="split-count-pill">4</span>
+                    </div>
+                    <ul class="split-list">
+                      <li><label class="split-item"><span class="split-item-left"><input type="checkbox" checked /> <span>Anime</span></span><span class="tab-badge">3</span></label></li>
+                      <li><label class="split-item"><span class="split-item-left"><input type="checkbox" checked /> <span>Work</span></span><span class="tab-badge">5</span></label></li>
+                      <li><label class="split-item"><span class="split-item-left"><input type="checkbox" checked /> <span>Inspiration</span></span><span class="tab-badge">5</span></label></li>
+                      <li><label class="split-item"><span class="split-item-left"><input type="checkbox" checked /> <span>Reading List</span></span><span class="tab-badge">4</span></label></li>
+                    </ul>
+                  </div>
+
+                  <div class="split-box split-box--exclude">
+                    <div class="split-box-head">
+                      <span class="split-head-left">
+                        <span class="split-dot split-dot--exclude"></span>
+                        Exclude
+                      </span>
+                      <span class="split-count-pill">1</span>
+                    </div>
+                    <ul class="split-list">
+                      <li><label class="split-item"><span class="split-item-left"><input type="checkbox" /> <span>Later</span></span><span class="tab-badge">0</span></label></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="modal-footer">
+            <label for="modal-filter-open" class="btn-ghost-text">Reset all filters</label>
+            <div class="modal-footer-actions">
+              <label for="modal-filter-open" class="btn-ghost-text">Cancel</label>
+              <label for="modal-filter-open" class="btn-primary">Apply filters (2)</label>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

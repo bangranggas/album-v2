@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docs — Link Collector (Design Prototype)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <input type="checkbox" id="theme-dark" class="css-toggle-input" />
+
+  <div class="app-shell">
+    <div class="proto-strip" aria-label="Prototype navigation">
+      <span><strong>Pure HTML + CSS Prototype</strong> · Design System: Notion Warm Paper</span>
+      <nav class="proto-strip-links">
+        <a href="index.html" class="proto-chip">Links (/)</a>
+        <a href="albums.html" class="proto-chip">Albums (?tab=albums)</a>
+        <a href="album-detail.html" class="proto-chip">Album Detail</a>
+        <a href="locked.html" class="proto-chip">Locked Vault (/locked)</a>
+        <a href="unlock.html" class="proto-chip">Unlock (/locked/unlock)</a>
+        <a href="docs.html" class="proto-chip is-current">Docs (/docs)</a>
+        <a href="login.html" class="proto-chip">Sign In (/login)</a>
+      </nav>
+    </div>
+
+    <header class="site-header">
+      <nav class="nav-inner" aria-label="Main">
+        <a href="index.html" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+          </span>
+          <span>Link Collector</span>
+        </a>
+
+        <div class="nav-center">
+          <a href="index.html" class="nav-link">Links</a>
+          <a href="albums.html" class="nav-link">Albums</a>
+          <a href="docs.html" class="nav-link is-active" aria-current="page">Docs</a>
+        </div>
+
+        <div class="nav-actions">
+          <label for="theme-dark" class="theme-toggle-btn" title="Toggle Dark Mode">
+            <span class="theme-icon-moon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" /></svg>
+            </span>
+            <span class="theme-icon-sun" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+            </span>
+            <span class="theme-label-dark">Dark</span>
+            <span class="theme-label-light">Light</span>
+          </label>
+          <a href="locked.html" class="btn-ghost-text">Vault</a>
+          <span class="nav-divider" aria-hidden="true"></span>
+          <a href="login.html" class="btn-outlined">Sign out</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-main page-main--narrow">
+      <section class="page-hero">
+        <div class="page-hero-copy">
+          <div class="eyebrow-row">
+            <span class="eyebrow-pill">Integration Guide · Hermes Agent</span>
+          </div>
+          <h1 class="page-title">
+            Use it with <span class="hero-pill hero-pill--sky">Hermes</span>
+          </h1>
+          <p class="editorial-subhead">
+            Let your AI assistant search, save, summarise, organise into albums, and clean up links through a lightweight CLI.
+          </p>
+        </div>
+      </section>
+
+      <div class="docs-stack">
+        <section class="white-card">
+          <h2 class="section-heading-sm">1. Set it up (once)</h2>
+          <ol class="docs-list">
+            <li>Add <code class="inline-code">AGENT_API_KEY</code> to your environment variables (separate from <code class="inline-code">SECRET_KEY</code>).</li>
+            <li>Copy <code class="inline-code">agent-skill/link-collector</code> into Hermes' skills folder (<code class="inline-code">~/.hermes/skills/</code>).</li>
+            <li>Export your deployment URL and agent key on the Hermes machine:</li>
+          </ol>
+          <pre class="code-block" style="margin-top:14px;"><code>export LC_BASE_URL=https://your-app.vercel.app
+export LC_AGENT_KEY=&lt;the value of AGENT_API_KEY&gt;
+python lc.py search --limit 3</code></pre>
+        </section>
+
+        <section>
+          <h2 class="section-heading-sm">2. Things you can ask Hermes</h2>
+          <div class="accent-grid">
+            <div class="accent-card accent-card--marigold">
+              <span class="eyebrow-pill" style="align-self:flex-start; background:#fff; color:#111;">Search</span>
+              <p style="margin:0; font-weight:600;">“Find my saved links about hotels in Bali.”</p>
+            </div>
+            <div class="accent-card accent-card--sky">
+              <span class="eyebrow-pill" style="align-self:flex-start; background:#fff; color:#111;">Organise</span>
+              <p style="margin:0; font-weight:600;">“Which links aren't in any album yet? Propose albums for them.”</p>
+            </div>
+            <div class="accent-card accent-card--peach">
+              <span class="eyebrow-pill" style="align-self:flex-start; background:#fff; color:#111;">Summarise</span>
+              <p style="margin:0; font-weight:600;">“Give the Lofi Beats link a 20-word summary.”</p>
+            </div>
+            <div class="accent-card accent-card--coral">
+              <span class="eyebrow-pill" style="align-self:flex-start; background:#fff; color:#111;">Safe Delete</span>
+              <p style="margin:0; font-weight:600;">“Delete the old Next.js tutorial after confirming with me.”</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="white-card">
+          <h2 class="section-heading-sm">3. Rules &amp; Guardrails</h2>
+          <ul class="docs-list">
+            <li><strong>Public by default:</strong> Hermes only sees the visible shelf unless you explicitly pass <code class="inline-code">--private --passcode</code> for a single request.</li>
+            <li><strong>Two-step delete confirmation:</strong> <code class="inline-code">DELETE /api/agent/links/:id</code> returns a 5-minute confirmation token first and deletes nothing until confirmed.</li>
+            <li><strong>20-word summary cap:</strong> Summaries stay concise so card and list views stay readable.</li>
+          </ul>
+        </section>
+
+        <section class="white-card">
+          <h2 class="section-heading-sm">4. CLI Commands</h2>
+          <dl class="cmd-list">
+            <div class="cmd-row">
+              <dt>search [text] [--domain D] [--album ID] [--no-album] [--fav]</dt>
+              <dd>Find links across title, URL, and summary. Compact output saves tokens.</dd>
+            </div>
+            <div class="cmd-row">
+              <dt>add URL [--title T] [--thumb U] [--summary S]</dt>
+              <dd>Save a new link, or update only the supplied fields if the URL already exists.</dd>
+            </div>
+            <div class="cmd-row">
+              <dt>delete ID [--confirm TOKEN]</dt>
+              <dd>Preview first to inspect title &amp; URL, then repeat with the returned token to delete.</dd>
+            </div>
+            <div class="cmd-row">
+              <dt>albums / album-new NAME / file ALBUM_ID ID [ID...]</dt>
+              <dd>List albums, create one on the current space, or bulk-file up to 200 links at once.</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

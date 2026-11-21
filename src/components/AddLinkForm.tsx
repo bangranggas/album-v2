@@ -12,9 +12,8 @@ import {
 } from "@/lib/validation";
 
 const FIELD =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-slate-100 dark:focus:ring-slate-100";
+  "w-full rounded-lg border border-[var(--border-hairline-strong)] bg-[var(--surface-card)] px-3 py-2 text-sm text-[var(--ink-primary)] outline-none transition duration-200 placeholder:text-[var(--ink-placeholder)] focus:border-[#0075de]";
 
-/** Mirrors the server's derivation, only to explain what will happen. */
 function hostOf(url: string): string | null {
   try {
     return new URL(url).host.toLowerCase();
@@ -24,10 +23,6 @@ function hostOf(url: string): string | null {
 }
 
 export interface AddLinkFormProps {
-  /**
-   * On the locked page: the domains that are currently hidden. A link saved to
-   * any other domain would appear on the light dashboard, so the form says so.
-   */
   lockedDomains?: readonly string[];
 }
 
@@ -57,7 +52,6 @@ export function AddLinkForm({ lockedDomains }: AddLinkFormProps) {
       url,
       title,
       thumbnail,
-      // Left out when empty so a re-saved link keeps the summary it already has.
       ...(summary.trim() === "" ? {} : { summary }),
     });
 
@@ -90,20 +84,20 @@ export function AddLinkForm({ lockedDomains }: AddLinkFormProps) {
 
   if (!open) {
     return (
-      <div className="mb-6 flex flex-wrap items-center gap-3">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
         <button
           type="button"
           onClick={() => {
             setNotice(null);
             setOpen(true);
           }}
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#0075de] px-3.5 py-2 text-sm font-medium text-white transition duration-200 hover:bg-[#0063bd]"
         >
           <span aria-hidden="true">+</span> Add link
         </button>
 
         {notice === null ? null : (
-          <p className="text-xs text-slate-600 dark:text-slate-400">{notice}</p>
+          <p className="text-xs text-[var(--ink-body)]">{notice}</p>
         )}
       </div>
     );
@@ -112,10 +106,10 @@ export function AddLinkForm({ lockedDomains }: AddLinkFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mb-6 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+      className="mb-4 flex flex-col gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5"
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400">
+        <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--ink-body)]">
           URL
           <input
             value={url}
@@ -128,7 +122,7 @@ export function AddLinkForm({ lockedDomains }: AddLinkFormProps) {
           />
         </label>
 
-        <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400">
+        <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--ink-body)]">
           Title
           <input
             value={title}
@@ -139,7 +133,7 @@ export function AddLinkForm({ lockedDomains }: AddLinkFormProps) {
           />
         </label>
 
-        <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 sm:col-span-2">
+        <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--ink-body)] sm:col-span-2">
           Thumbnail
           <input
             value={thumbnail}
@@ -151,7 +145,7 @@ export function AddLinkForm({ lockedDomains }: AddLinkFormProps) {
           />
         </label>
 
-        <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 sm:col-span-2">
+        <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--ink-body)] sm:col-span-2">
           Summary
           <textarea
             value={summary}
@@ -166,7 +160,7 @@ export function AddLinkForm({ lockedDomains }: AddLinkFormProps) {
       </div>
 
       {error === null ? null : (
-        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="text-xs text-[#f64932]">
           {error}
         </p>
       )}
@@ -175,7 +169,7 @@ export function AddLinkForm({ lockedDomains }: AddLinkFormProps) {
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
+          className="rounded-lg bg-[#0075de] px-3.5 py-2 text-sm font-medium text-white transition duration-200 hover:bg-[#0063bd] disabled:opacity-60"
         >
           {busy ? "Saving…" : "Save link"}
         </button>
@@ -187,7 +181,7 @@ export function AddLinkForm({ lockedDomains }: AddLinkFormProps) {
             setOpen(false);
             setNotice(null);
           }}
-          className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-60 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+          className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--ink-body)] transition duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] disabled:opacity-60"
         >
           Cancel
         </button>

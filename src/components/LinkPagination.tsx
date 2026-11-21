@@ -9,19 +9,12 @@ export interface LinkPaginationProps {
 }
 
 const BUTTON_BASE =
-  "inline-flex items-center justify-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition";
+  "inline-flex items-center justify-center rounded-lg border px-3 py-1.5 text-xs font-medium transition duration-200";
 
-const BUTTON_ACTIVE = `${BUTTON_BASE} border-slate-300 bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-slate-100`;
+const BUTTON_ACTIVE = `${BUTTON_BASE} border-[var(--border-hairline-strong)] bg-[var(--surface-card)] text-[var(--ink-strong)] hover:bg-[var(--surface-hover)]`;
 
-const BUTTON_DISABLED = `${BUTTON_BASE} cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-600`;
+const BUTTON_DISABLED = `${BUTTON_BASE} cursor-not-allowed border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--ink-muted)]`;
 
-/**
- * Simple Previous / Page N / Next pagination bar below the link grid or list.
- *
- * Uses the `(limit + 1)` lookahead flag (`hasMore`) from the page query so no
- * extra `COUNT(*)` query is needed to know whether a next page exists. Renders
- * nothing when all results fit on page 1.
- */
 export function LinkPagination({
   filters,
   hasMore,
@@ -42,7 +35,7 @@ export function LinkPagination({
   return (
     <nav
       aria-label="Pagination"
-      className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-3"
     >
       {hasPrev ? (
         <Link href={prevHref} className={BUTTON_ACTIVE}>
@@ -54,7 +47,7 @@ export function LinkPagination({
         </span>
       )}
 
-      <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+      <span className="text-xs font-medium text-[var(--ink-body)]">
         {`Page ${filters.page}`}
       </span>
 

@@ -19,29 +19,16 @@ import {
 } from "@/lib/link-selection";
 
 const BAR_BUTTON =
-  "rounded-lg px-2.5 py-1.5 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60";
+  "rounded-lg px-3 py-1.5 text-xs font-medium transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0075de] disabled:opacity-60";
 
 export interface SelectionBarProps {
-  /** Every album, in the Albums tab's order. */
   albums: readonly AlbumOption[];
-  /** The ids the current page renders, so the bar can mark what is out of view. */
   visibleIds: readonly string[];
-  /** True on the locked page, so an expired passcode sends the visitor back. */
   locked?: boolean;
 }
 
 /**
- * The floating bar for a bulk selection: how many links are selected, how much of
- * that the page is showing, "Add to album", and "Clear".
- *
- * It is fixed to the bottom of the viewport so a selection made at the end of a
- * hundred-card list can be acted on without scrolling back up, and it only exists
- * while something is selected. The album panel is the same component the card
- * popup uses, in its add-only mode.
- *
- * The selection is deliberately *not* cleared after a successful add: filing the
- * same links into a second album then needs no re-selection. The report is tied to
- * the selection that produced it, so changing the selection drops it.
+ * The floating bar for a bulk selection, styled per DESIGN.md.
  */
 export function SelectionBar({
   albums,
@@ -71,7 +58,6 @@ export function SelectionBar({
 
   const { outOfView } = partitionSelection(selectedIds, visibleIds);
 
-  /** Files the whole selection into one album; reports whether it worked. */
   async function fileInto(albumId: string, albumName: string): Promise<boolean> {
     setBusy(true);
     setError(null);
@@ -89,7 +75,6 @@ export function SelectionBar({
       }
 
       setError(result.message);
-      // The album went away in another tab: refresh so the panel lists what exists.
       if (result.status === 404) router.refresh();
 
       return false;
@@ -124,11 +109,8 @@ export function SelectionBar({
     setBusy(true);
     setError(null);
 
-    // The album has to exist before the links can join it, and the create endpoint
-    // answers with the new album, so its id never has to be guessed from the name.
     const created = await callApi("/api/dashboard/albums", "POST", {
       name,
-      // The selection was made on this page, so the new album belongs to it.
       scope: albumScopeForPage(locked),
     });
     const albumId = created.ok ? readCreatedAlbumId(created.data) : null;
@@ -157,13 +139,13 @@ export function SelectionBar({
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
       <div
         ref={container}
-        className="pointer-events-auto relative flex max-w-full flex-col gap-2 rounded-xl border border-slate-200 bg-white/95 p-3 shadow-xl backdrop-blur dark:border-slate-700 dark:bg-slate-900/95"
+        className="pointer-events-auto relative flex max-w-full flex-col gap-2 rounded-xl border border-[var(--border-hairline-strong)] bg-[var(--surface-card)] p-3 shadow-mockup"
       >
         {!open ? null : (
-          <div className="absolute bottom-full right-0 mb-2 w-64 rounded-lg border border-slate-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+          <div className="absolute bottom-full right-0 mb-2 w-64 rounded-xl border border-[var(--border-hairline-strong)] bg-[var(--surface-card)] p-3 shadow-mockup">
             <AlbumPickerPanel
               mode="addOnly"
               albums={albums}
@@ -182,7 +164,7 @@ export function SelectionBar({
         )}
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+          <p className="text-[13px] font-semibold text-[var(--ink-strong)]">
             {selectionLabel(selectedIds.length, outOfView.length)}
           </p>
 
@@ -193,7 +175,7 @@ export function SelectionBar({
               setOpen((value) => !value);
             }}
             aria-expanded={open}
-            className={`${BAR_BUTTON} bg-slate-900 text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300`}
+            className={`${BAR_BUTTON} bg-[#0075de] text-white hover:bg-[#0063bd]`}
           >
             Add to album
           </button>
@@ -203,7 +185,7 @@ export function SelectionBar({
             onClick={() => {
               selection.clear();
             }}
-            className={`${BAR_BUTTON} text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100`}
+            className={`${BAR_BUTTON} text-[var(--ink-body)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]`}
           >
             Clear
           </button>
@@ -212,7 +194,7 @@ export function SelectionBar({
         {reportText === null ? null : (
           <p
             role="status"
-            className="text-xs font-medium text-emerald-700 dark:text-emerald-400"
+            className="text-xs font-medium text-[var(--color-cta-ghost-text)]"
           >
             {reportText}
           </p>

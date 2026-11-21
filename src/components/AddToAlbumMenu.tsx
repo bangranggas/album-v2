@@ -27,25 +27,15 @@ function FolderPlusIcon() {
 }
 
 const ICON_BUTTON =
-  "inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 dark:focus-visible:outline-slate-100";
+  "inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ink-muted)] transition duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0075de] disabled:opacity-50";
 
 export interface AddToAlbumMenuProps {
   linkId: string;
-  /** Every album, in the Albums tab's order. */
   albums: readonly AlbumOption[];
-  /** The albums this link is already in, as the server last reported them. */
   memberAlbumIds: readonly string[];
-  /** True on the locked page, so an expired passcode sends the visitor back. */
   locked?: boolean;
 }
 
-/**
- * The per-card "add to album" popup: the shared album panel in its one-link mode.
- *
- * Checking is optimistic (the box flips at once) and the server is the final word:
- * every change ends in `router.refresh()`, so the props coming back replace the
- * local guess. A failure rolls the box back and says why.
- */
 export function AddToAlbumMenu({
   linkId,
   albums,
@@ -61,16 +51,12 @@ export function AddToAlbumMenu({
   const [memberIds, setMemberIds] = useState<readonly string[]>(memberAlbumIds);
   const [seenMembers, setSeenMembers] = useState(memberAlbumIds.join(","));
 
-  // Follow the server's list whenever it changes (a refresh, another tab) without
-  // discarding an optimistic change that is still in flight. Adjusting state during
-  // render is the sanctioned way to follow a changed prop — see `LinkFilters`.
   const membersKey = memberAlbumIds.join(",");
   if (membersKey !== seenMembers) {
     setSeenMembers(membersKey);
     setMemberIds(memberAlbumIds);
   }
 
-  /** A passcode that expired mid-session sends the visitor back to the prompt. */
   function handleFailure(status: number, message: string): void {
     if (status === 401 && locked) {
       router.push("/locked/unlock");
@@ -104,11 +90,7 @@ export function AddToAlbumMenu({
     if (!result.ok) {
       setMemberIds(previous);
       handleFailure(result.status, result.message);
-
-      // The album or the link went away in another tab: refresh so the panel shows
-      // what actually exists instead of a checkbox for something that is gone.
       if (result.status === 404) router.refresh();
-
       return;
     }
 
@@ -121,13 +103,8 @@ export function AddToAlbumMenu({
     setBusy(true);
     setError(null);
 
-    // Two calls, in order: the album has to exist before the link can join it. The
-    // create endpoint is the same tested one the Albums tab uses, and it answers
-    // with the new album, so the id never has to be guessed from the name.
     const created = await callApi("/api/dashboard/albums", "POST", {
       name,
-      // Filed on the side this popup was opened from; the album list it offers is
-      // already that side's, so the new album lands where its siblings are.
       scope: albumScopeForPage(locked),
     });
     const albumId = created.ok ? readCreatedAlbumId(created.data) : null;
@@ -145,7 +122,6 @@ export function AddToAlbumMenu({
       }
 
       handleFailure(created.status, created.message);
-
       return created.message;
     }
 
@@ -157,10 +133,7 @@ export function AddToAlbumMenu({
 
     if (!added.ok) {
       handleFailure(added.status, added.message);
-      // The album exists now, so the refreshed page shows it; only the membership
-      // has to be retried.
       router.refresh();
-
       return added.message;
     }
 
@@ -181,13 +154,15 @@ export function AddToAlbumMenu({
         aria-expanded={open}
         aria-label="Add to album"
         title="Add to album"
-        className={ICON_BUTTON}
+        className={`${ICON_BUTTON} ${
+          open ? "bg-[var(--surface-ghost-cta)] text-[var(--color-cta-ghost-text)]" : ""
+        }`}
       >
         <FolderPlusIcon />
       </button>
 
       {!open ? null : (
-        <div className="absolute right-0 z-20 mt-1 w-64 rounded-lg border border-slate-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+        <div className="absolute right-0 z-20 mt-1 w-64 rounded-xl border border-[var(--border-hairline-strong)] bg-[var(--surface-card)] p-3 shadow-mockup">
           <AlbumPickerPanel
             mode="toggle"
             albums={albums}

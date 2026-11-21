@@ -3,9 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-/**
- * The dashboard credential is a single password — there is no username field.
- */
 export function LoginForm({ nextPath }: { nextPath: string }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -27,14 +24,11 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
       });
 
       if (response.ok) {
-        // `refresh()` busts the router cache, so the follow-up request is served
-        // fresh by the proxy with the new session cookie.
         router.replace(nextPath);
         router.refresh();
         return;
       }
 
-      // Never leave a rejected password sitting in the field.
       setPassword("");
       setError(messageFor(response.status));
     } catch {
@@ -47,12 +41,21 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-6 space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+      className="space-y-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-6"
     >
-      <div className="space-y-2">
+      <div>
+        <h2 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">
+          Link Collector
+        </h2>
+        <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+          Single-password private session
+        </p>
+      </div>
+
+      <div className="space-y-1.5">
         <label
           htmlFor="password"
-          className="block text-sm font-medium text-slate-700"
+          className="block text-xs font-semibold text-[var(--ink-body)]"
         >
           Password
         </label>
@@ -64,14 +67,14 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
           required
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
+          className="w-full rounded-lg border border-[var(--border-hairline-strong)] bg-[var(--surface-card)] px-3 py-2 text-sm text-[var(--ink-primary)] outline-none transition duration-200 focus:border-[#0075de]"
         />
       </div>
 
       {error !== null ? (
         <p
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+          className="rounded-lg border border-[#f64932]/30 bg-[#f64932]/10 px-3 py-2 text-sm text-[#e32d14] dark:text-[#ff7b68]"
         >
           {error}
         </p>
@@ -80,7 +83,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
       <button
         type="submit"
         disabled={busy || password === ""}
-        className="w-full rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full rounded-lg bg-[#0075de] px-4 py-2.5 text-sm font-medium text-white transition duration-200 hover:bg-[#0063bd] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {busy ? "Signing in…" : "Sign in"}
       </button>

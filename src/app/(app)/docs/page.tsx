@@ -8,25 +8,27 @@ export const metadata: Metadata = {
   title: "Docs · Link Collector",
 };
 
-// The address shown in the setup commands comes from the request, so it must not be cached.
 export const dynamic = "force-dynamic";
 
-/**
- * Documentation for connecting Hermes Agent. It lives in the `(app)` group, so the
- * proxy gates it behind the dashboard session like every other page. The guide itself
- * is a pure component; this page only supplies this deployment's address.
- */
 export default async function DocsPage() {
   const origin = originFromHeaders(await headers()) ?? "https://<your-app>.vercel.app";
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-      <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-        Use it from Hermes Agent
-      </h1>
-      <p className="mb-6 mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Let your AI agent search, add, summarise, organise and delete links for you.
-      </p>
+    <main className="mx-auto w-full max-w-[860px] px-4 py-6 sm:px-6">
+      <header className="mb-5">
+        <span className="mb-1.5 inline-flex items-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ink-strong)]">
+          Integration Guide · Hermes Agent
+        </span>
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-[30px]">
+          Use it from{" "}
+          <span className="inline-block rounded-full bg-[#e6f3fe] px-3 py-0.5 text-[#0075de]">
+            Hermes Agent
+          </span>
+        </h1>
+        <p className="font-editorial mt-1.5 text-base leading-relaxed text-[var(--ink-body)]">
+          Let your AI agent search, add, summarise, organise and delete links for you.
+        </p>
+      </header>
 
       <HermesGuide baseUrl={origin} />
     </main>

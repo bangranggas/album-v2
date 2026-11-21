@@ -8,10 +8,9 @@ import { albumScopeForPage } from "@/lib/albums";
 import { MAX_ALBUM_NAME_LENGTH } from "@/lib/validation";
 
 const FIELD =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-slate-100 dark:focus:ring-slate-100";
+  "w-full rounded-lg border border-[var(--border-hairline-strong)] bg-[var(--surface-card)] px-3 py-2 text-sm text-[var(--ink-primary)] outline-none transition duration-200 placeholder:text-[var(--ink-placeholder)] focus:border-[#0075de]";
 
 export interface AlbumCreateFormProps {
-  /** True on the locked page, so an expired passcode sends the visitor back. */
   locked?: boolean;
 }
 
@@ -34,8 +33,6 @@ export function AlbumCreateForm({ locked = false }: AlbumCreateFormProps) {
 
     const result = await callApi("/api/dashboard/albums", "POST", {
       name,
-      // The side is the page the form is rendered on: an album started here can
-      // never end up on the other side, and there is no move action to repair it.
       scope: albumScopeForPage(locked),
     });
 
@@ -58,20 +55,20 @@ export function AlbumCreateForm({ locked = false }: AlbumCreateFormProps) {
 
   if (!open) {
     return (
-      <div className="mb-6 flex flex-wrap items-center gap-3">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
         <button
           type="button"
           onClick={() => {
             setNotice(null);
             setOpen(true);
           }}
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#0075de] px-3.5 py-2 text-sm font-medium text-white transition duration-200 hover:bg-[#0063bd]"
         >
           <span aria-hidden="true">+</span> New album
         </button>
 
         {notice === null ? null : (
-          <p className="text-xs text-slate-600 dark:text-slate-400">{notice}</p>
+          <p className="text-xs text-[var(--ink-body)]">{notice}</p>
         )}
       </div>
     );
@@ -80,9 +77,9 @@ export function AlbumCreateForm({ locked = false }: AlbumCreateFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mb-6 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+      className="mb-4 flex flex-col gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5"
     >
-      <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 sm:max-w-sm">
+      <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--ink-body)] sm:max-w-sm">
         Album name
         <input
           value={name}
@@ -95,7 +92,7 @@ export function AlbumCreateForm({ locked = false }: AlbumCreateFormProps) {
       </label>
 
       {error === null ? null : (
-        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="text-xs text-[#f64932]">
           {error}
         </p>
       )}
@@ -104,7 +101,7 @@ export function AlbumCreateForm({ locked = false }: AlbumCreateFormProps) {
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
+          className="rounded-lg bg-[#0075de] px-3.5 py-2 text-sm font-medium text-white transition duration-200 hover:bg-[#0063bd] disabled:opacity-60"
         >
           {busy ? "Creating…" : "Create album"}
         </button>
@@ -117,7 +114,7 @@ export function AlbumCreateForm({ locked = false }: AlbumCreateFormProps) {
             setOpen(false);
             setNotice(null);
           }}
-          className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-60 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+          className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--ink-body)] transition duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] disabled:opacity-60"
         >
           Cancel
         </button>

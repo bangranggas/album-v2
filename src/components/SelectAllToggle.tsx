@@ -3,18 +3,9 @@
 import { useSelection } from "@/components/SelectionProvider";
 
 export interface SelectAllToggleProps {
-  /** The ids the current page renders, filters included. */
   visibleIds: readonly string[];
 }
 
-/**
- * "Select all on this page", above the grid.
- *
- * "All" means all of what is on screen: the rendered page is capped at 100 links
- * and narrowed by the filters, so acting on anything else would silently include
- * links the owner never saw. The box reflects three states: nothing selected, some
- * selected (indeterminate), and every rendered link selected.
- */
 export function SelectAllToggle({ visibleIds }: SelectAllToggleProps) {
   const selection = useSelection();
   if (selection === null) return null;
@@ -24,8 +15,8 @@ export function SelectAllToggle({ visibleIds }: SelectAllToggleProps) {
   const someSelected = selectedCount > 0 && !allSelected;
 
   return (
-    <div className="mb-4">
-      <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+    <div className="mb-3">
+      <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--ink-body)]">
         <input
           type="checkbox"
           checked={allSelected}
@@ -41,7 +32,7 @@ export function SelectAllToggle({ visibleIds }: SelectAllToggleProps) {
 
             selection.selectMany(visibleIds);
           }}
-          className="h-3.5 w-3.5 accent-slate-900 dark:accent-slate-100"
+          className="h-3.5 w-3.5 accent-[#0075de]"
         />
         Select all on this page
       </label>

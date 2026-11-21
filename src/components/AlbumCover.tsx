@@ -1,14 +1,5 @@
 import { collageSlots } from "@/lib/albums";
 
-/**
- * Grid placement per number of thumbnails, so every album tile is the same size
- * and a lone image fills it:
- *
- * - 1: the whole tile.
- * - 2: two columns, full height.
- * - 3: one tall image, two stacked beside it.
- * - 4: the 2×2 grid.
- */
 const SPANS: Record<number, readonly string[]> = {
   1: ["col-span-2 row-span-2"],
   2: ["row-span-2", "row-span-2"],
@@ -21,10 +12,10 @@ function FolderIcon() {
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
-      className="h-8 w-8 text-slate-400 dark:text-slate-600"
+      className="h-8 w-8 text-[var(--ink-muted)]"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.5}
+      strokeWidth={1.4}
       strokeLinecap="round"
       strokeLinejoin="round"
     >
@@ -35,44 +26,46 @@ function FolderIcon() {
 
 export interface AlbumCoverProps {
   covers: readonly string[];
-  /** The album's name, used in the images' alternative text. */
   name: string;
-  /** Shown in the grey placeholder; `null` means the album has no links here. */
   firstDomain: string | null;
 }
 
-/**
- * The folder-like cover: up to four thumbnails in a 2×2 grid, one image filling
- * the tile, and a grey placeholder with the album's first domain when nothing has
- * a thumbnail yet (a folder glyph when the album is empty).
- *
- * Plain `<img>` tags, like `LinkCard`: thumbnails come from arbitrary third-party
- * hosts, and `next/image` would add remote-pattern config and image-optimisation
- * usage to a project that targets zero infrastructure cost.
- */
 export function AlbumCover({ covers, name, firstDomain }: AlbumCoverProps) {
   const slots = collageSlots(covers);
   const thumbnails = slots.filter((slot): slot is string => slot !== null);
 
   if (thumbnails.length === 0) {
     return (
-      <div className="flex aspect-video items-center justify-center bg-slate-100 p-4 text-center dark:bg-slate-800">
+      <div
+        className={`flex aspect-video flex-col items-center justify-center gap-2 border-b border-[var(--border-hairline)] p-4 text-center ${
+          firstDomain === null
+            ? "bg-[var(--surface-subtle)]"
+            : "bg-[var(--surface-ghost-cta)] text-[var(--color-cta-ghost-text)]"
+        }`}
+      >
         {firstDomain === null ? (
           <>
             <FolderIcon />
-            <span className="sr-only">Empty album</span>
+            <span className="text-xs font-medium text-[var(--ink-muted)]">
+              Empty album
+            </span>
           </>
         ) : (
-          <span className="truncate text-sm font-medium text-slate-400 dark:text-slate-500">
-            {firstDomain}
-          </span>
+          <>
+            <span className="max-w-full truncate text-lg font-bold tracking-tight">
+              {firstDomain}
+            </span>
+            <span className="inline-flex items-center rounded-full bg-[var(--surface-card)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-body)]">
+              No thumbnails yet
+            </span>
+          </>
         )}
       </div>
     );
   }
 
   return (
-    <div className="grid aspect-video grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden bg-slate-200 dark:bg-slate-800">
+    <div className="grid aspect-video grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)]">
       {thumbnails.map((thumbnail, index) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img

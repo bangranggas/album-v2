@@ -28,20 +28,12 @@ function albumNames(
   );
 }
 
-/**
- * Shown when links exist but none match the current filters. Distinct from
- * `EmptyState`, which is onboarding copy for an account with no links at all.
- *
- * The clear link keeps the chosen grid/list view: the view is not a filter, so
- * "Clear filters" should not also undo it.
- */
 export function NoMatches({
   filters,
   albums,
   basePath = "/",
 }: {
   filters: LinkFilters;
-  /** The page's own albums, so ids can be described by name. */
   albums?: readonly AlbumOption[];
   basePath?: string;
 }) {
@@ -75,17 +67,17 @@ export function NoMatches({
   );
 
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-900">
-      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+    <div className="rounded-xl border border-dashed border-[var(--border-hairline-strong)] bg-[var(--surface-card)] p-8 text-center">
+      <h2 className="text-base font-bold text-[var(--ink-primary)]">
         No links match your filters
       </h2>
-      <p className="mx-auto mt-2 max-w-md text-sm text-slate-600 dark:text-slate-400">
+      <p className="mx-auto mt-2 max-w-md text-sm text-[var(--ink-body)]">
         Nothing matched {described}. Try a different search term, domain, or album,
         or turn off the favorites filter.
       </p>
       <Link
         href={buildLinksHref(clearLinkFilters(filters), basePath)}
-        className="mt-4 inline-flex items-center justify-center rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
+        className="mt-4 inline-flex items-center justify-center rounded-lg bg-[#0075de] px-3.5 py-2 text-xs font-medium text-white transition duration-200 hover:bg-[#0063bd]"
       >
         Clear filters
       </Link>

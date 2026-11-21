@@ -7,14 +7,6 @@ export const metadata: Metadata = {
   title: "Share · Link Collector",
 };
 
-/**
- * Where the share-target flow lands after the service worker has tried to save the
- * link. It lives inside the `(app)` group, so it is gated by the session and shows
- * the navbar like any other authenticated page.
- *
- * The outcome arrives as `?status=`; the copy and colours are resolved by a plain
- * function so every branch is unit-tested without rendering.
- */
 export default async function ShareResultPage({
   searchParams,
 }: {
@@ -24,23 +16,23 @@ export default async function ShareResultPage({
   const { copy } = describeShareResult(params.status);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 py-16 sm:px-6">
+    <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 py-14 sm:px-6">
       <div
         role="status"
         className={`rounded-xl border p-6 ${
           copy.success
-            ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-            : "border-slate-200 bg-white text-slate-900"
+            ? "border-[#0075de]/30 bg-[var(--surface-ghost-cta)] text-[var(--ink-primary)]"
+            : "border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--ink-primary)]"
         }`}
       >
-        <h1 className="text-lg font-semibold tracking-tight">{copy.title}</h1>
-        <p className="mt-2 text-sm text-slate-600">{copy.body}</p>
+        <h1 className="text-lg font-bold tracking-tight">{copy.title}</h1>
+        <p className="mt-2 text-sm text-[var(--ink-body)]">{copy.body}</p>
       </div>
 
       <div className="flex items-center gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-slate-700"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#0075de] px-4 py-2 text-sm font-medium text-white transition duration-200 hover:bg-[#0063bd]"
         >
           Go to dashboard
         </Link>

@@ -8,24 +8,15 @@ import { formatLinkCount } from "@/lib/link-filters";
 
 export interface AlbumCardProps {
   album: AlbumSummary;
-  /** `/` on the light dashboard, `/locked` in the hidden area. */
   basePath?: string;
   locked?: boolean;
 }
 
-/**
- * One album tile: cover, name, count on this side of the divide, and the inline
- * rename/delete controls.
- *
- * The count is rendered even when it is `0`: "empty" is a legitimate state (an
- * album can be created before anything is filed into it), and a tile that says
- * nothing would look like a failed load.
- */
 export function AlbumCard({ album, basePath = "/", locked = false }: AlbumCardProps) {
   const href = albumHref(album.id, basePath);
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+    <article className="flex flex-col overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] transition duration-200 hover:border-[var(--border-hairline-strong)]">
       <Link href={href} className="block" aria-label={`Open ${album.name}`}>
         <AlbumCover
           covers={album.covers}
@@ -34,10 +25,14 @@ export function AlbumCard({ album, basePath = "/", locked = false }: AlbumCardPr
         />
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="min-w-0 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <Link href={href} className="line-clamp-2 hover:underline" title={album.name}>
+          <h2 className="min-w-0 text-[17px] font-bold tracking-tight text-[var(--ink-primary)]">
+            <Link
+              href={href}
+              className="line-clamp-2 transition duration-200 hover:text-[var(--color-cta-ghost-text)]"
+              title={album.name}
+            >
               {album.name}
             </Link>
           </h2>
@@ -45,7 +40,7 @@ export function AlbumCard({ album, basePath = "/", locked = false }: AlbumCardPr
           <AlbumActions albumId={album.id} name={album.name} locked={locked} />
         </div>
 
-        <p className="mt-auto text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-auto text-xs font-medium text-[var(--ink-muted)]">
           {formatLinkCount(album.linkCount, album.linkCount, false)}
         </p>
       </div>

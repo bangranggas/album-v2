@@ -5,10 +5,10 @@ export interface NavItem {
 }
 
 /**
- * The navbar is data-driven: adding a module means adding one entry here, with no
- * layout or component changes. The first entry is the dashboard itself.
+ * The navbar is data-driven: Links first, Albums second, Docs third.
  */
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: "Links" },
+  { href: "/?tab=albums", label: "Albums" },
   { href: "/docs", label: "Docs" },
 ];

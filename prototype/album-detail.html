@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inspiration · Album — Link Collector (Design Prototype)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <input type="checkbox" id="theme-dark" class="css-toggle-input" />
+
+  <div class="app-shell">
+    <div class="proto-strip" aria-label="Prototype navigation">
+      <span><strong>Pure HTML + CSS Prototype</strong> · Design System: Notion Warm Paper</span>
+      <nav class="proto-strip-links">
+        <a href="index.html" class="proto-chip">Links (/)</a>
+        <a href="albums.html" class="proto-chip">Albums (?tab=albums)</a>
+        <a href="album-detail.html" class="proto-chip is-current">Album Detail</a>
+        <a href="locked.html" class="proto-chip">Locked Vault (/locked)</a>
+        <a href="unlock.html" class="proto-chip">Unlock (/locked/unlock)</a>
+        <a href="docs.html" class="proto-chip">Docs (/docs)</a>
+        <a href="login.html" class="proto-chip">Sign In (/login)</a>
+      </nav>
+    </div>
+
+    <header class="site-header">
+      <nav class="nav-inner" aria-label="Main">
+        <a href="index.html" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+          </span>
+          <span>Link Collector</span>
+        </a>
+
+        <div class="nav-center">
+          <a href="index.html" class="nav-link">Links</a>
+          <a href="albums.html" class="nav-link is-active">Albums</a>
+          <a href="docs.html" class="nav-link">Docs</a>
+        </div>
+
+        <div class="nav-actions">
+          <label for="theme-dark" class="theme-toggle-btn" title="Toggle Dark Mode">
+            <span class="theme-icon-moon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" /></svg>
+            </span>
+            <span class="theme-icon-sun" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+            </span>
+            <span class="theme-label-dark">Dark</span>
+            <span class="theme-label-light">Light</span>
+          </label>
+          <a href="locked.html" class="btn-ghost-text">Vault</a>
+          <span class="nav-divider" aria-hidden="true"></span>
+          <a href="login.html" class="btn-outlined">Sign out</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-main">
+      <input type="checkbox" id="modal-filter-open" class="css-toggle-input" />
+
+      <section class="page-hero">
+        <div class="page-hero-copy">
+          <div class="eyebrow-row">
+            <a href="albums.html" class="eyebrow-pill">← All Albums</a>
+            <span class="eyebrow-pill" style="background: var(--surface-ghost-cta); color: var(--color-cta-ghost-text); border-color: transparent;">Album</span>
+          </div>
+          <h1 class="page-title">Inspiration</h1>
+          <p class="editorial-subhead">
+            Every link filed here also stays on the Links tab. Removing a link from this album never deletes it.
+          </p>
+        </div>
+
+        <div class="hero-meta-cluster">
+          <span class="count-pill">
+            <span class="count-dot" aria-hidden="true"></span>
+            3 of 5 links shown
+          </span>
+        </div>
+      </section>
+
+      <div class="workspace-bar">
+        <nav class="tab-strip" aria-label="Views">
+          <a href="index.html" class="tab-item">Links</a>
+          <a href="albums.html" class="tab-item is-active">Albums</a>
+        </nav>
+      </div>
+
+      <!-- Filter Bar (Domain-only modal since already inside an album) -->
+      <section class="filter-bar" aria-label="Filter links in album">
+        <div class="filter-search-group">
+          <label for="album-link-search" class="field-label">Search inside Inspiration</label>
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" />
+            </svg>
+            <input id="album-link-search" type="search" class="input-control" placeholder="Title, url, or domain…" />
+          </div>
+        </div>
+
+        <div class="filter-control-group">
+          <span class="field-label">Filter</span>
+          <label for="modal-filter-open" class="filter-trigger">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 5.5h16l-6.25 7.3v5.2L10.25 20v-7.2L4 5.5z" />
+            </svg>
+            Domain filter
+          </label>
+        </div>
+
+        <div class="filter-control-group">
+          <span class="field-label">Show</span>
+          <button type="button" class="fav-toggle-label">Favorites</button>
+        </div>
+      </section>
+
+      <section class="link-grid" aria-label="Album links">
+        <article class="link-card">
+          <div class="card-cover-wrap">
+            <svg class="card-cover-svg" viewBox="0 0 320 180" fill="none"><rect width="320" height="180" fill="#62aef0" /><rect x="26" y="28" width="82" height="124" rx="8" fill="#ffffff" /><rect x="119" y="28" width="82" height="124" rx="8" fill="#ffffff" /><rect x="212" y="28" width="82" height="124" rx="8" fill="#ffffff" /></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-meta-row">
+              <span class="domain-pill">design.example.com</span>
+              <span>Created 13d ago</span>
+            </div>
+            <h2 class="card-title"><a href="https://design.example.com/shots/cards" target="_blank" rel="noopener noreferrer">Card Grid Explorations</a></h2>
+            <p class="card-summary">Grid density studies comparing hairline borders against elevated card patterns.</p>
+            <div class="card-footer">
+              <a href="https://design.example.com/shots/cards" target="_blank" rel="noopener noreferrer" class="btn-ghost-cta">Open</a>
+              <button type="button" class="btn-outlined">Remove from album</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="link-card">
+          <div class="card-cover-wrap">
+            <div class="domain-placeholder domain-placeholder--peach">
+              <span class="placeholder-tag">Talk</span>
+              <span class="placeholder-host">media.example.com</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta-row">
+              <span class="domain-pill">media.example.com</span>
+              <span>Created 12d ago</span>
+            </div>
+            <h2 class="card-title"><a href="https://media.example.com/watch/design-systems" target="_blank" rel="noopener noreferrer">Design Systems Talk — Into the Details</a></h2>
+            <p class="card-summary">Notes on typography tracking, editorial serifs, and playful micro-interactions.</p>
+            <div class="card-footer">
+              <a href="https://media.example.com/watch/design-systems" target="_blank" rel="noopener noreferrer" class="btn-ghost-cta">Open</a>
+              <button type="button" class="btn-outlined">Remove from album</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="link-card">
+          <div class="card-cover-wrap">
+            <svg class="card-cover-svg" viewBox="0 0 320 180" fill="none"><rect width="320" height="180" fill="#ffb110" /><rect x="34" y="30" width="252" height="120" rx="10" fill="#ffffff" /><rect x="52" y="52" width="120" height="12" rx="6" fill="#02093a" /><rect x="52" y="74" width="190" height="8" rx="4" fill="#f6f5f4" /></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-meta-row">
+              <span class="domain-pill">blog.example.com</span>
+              <span>Created 7d ago</span>
+            </div>
+            <h2 class="card-title"><a href="https://blog.example.com/clean-architecture-in-practice" target="_blank" rel="noopener noreferrer">Clean Architecture in Practice</a></h2>
+            <p class="card-summary">Keeping database queries thin and domain validation pure across Next.js routes.</p>
+            <div class="card-footer">
+              <a href="https://blog.example.com/clean-architecture-in-practice" target="_blank" rel="noopener noreferrer" class="btn-ghost-cta">Open</a>
+              <button type="button" class="btn-outlined">Remove from album</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Domain-Only Filter Modal for Album Detail -->
+      <div class="modal-backdrop">
+        <label for="modal-filter-open" class="modal-dismiss-layer" aria-label="Close filter modal"></label>
+        <input type="radio" name="filter-cat" id="cat-domain" class="css-toggle-input" checked />
+
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="album-filter-title">
+          <header class="modal-header">
+            <div class="modal-header-copy">
+              <h2 id="album-filter-title" class="modal-title">Filter links in Inspiration</h2>
+              <p class="modal-subtitle">Checked domains stay visible; unchecked domains are excluded.</p>
+            </div>
+            <label for="modal-filter-open" class="btn-icon" aria-label="Close">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </label>
+          </header>
+
+          <div class="modal-body">
+            <nav class="modal-sidebar" aria-label="Filter categories">
+              <span class="modal-sidebar-label">Category</span>
+              <label for="cat-domain" class="modal-cat-tab">
+                <span>Domain</span>
+              </label>
+            </nav>
+
+            <div class="modal-panel">
+              <div class="modal-cat-content modal-cat-content--domain">
+                <div class="modal-panel-toolbar">
+                  <div class="search-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="6.5" />
+                      <path d="M16 16l4.5 4.5" />
+                    </svg>
+                    <input type="search" class="input-control" placeholder="Search domains…" aria-label="Search domains" />
+                  </div>
+                  <label class="modal-all-toggle"><input type="checkbox" checked /> Include all</label>
+                </div>
+
+                <div class="split-columns">
+                  <div class="split-box split-box--include">
+                    <div class="split-box-head">
+                      <span class="split-head-left"><span class="split-dot split-dot--include"></span>Include</span>
+                      <span class="split-count-pill">3</span>
+                    </div>
+                    <ul class="split-list">
+                      <li><label class="split-item"><span class="split-item-left"><input type="checkbox" checked /> <span>design.example.com</span></span><span class="tab-badge">2</span></label></li>
+                      <li><label class="split-item"><span class="split-item-left"><input type="checkbox" checked /> <span>media.example.com</span></span><span class="tab-badge">1</span></label></li>
+                      <li><label class="split-item"><span class="split-item-left"><input type="checkbox" checked /> <span>blog.example.com</span></span><span class="tab-badge">1</span></label></li>
+                    </ul>
+                  </div>
+
+                  <div class="split-box split-box--exclude">
+                    <div class="split-box-head">
+                      <span class="split-head-left"><span class="split-dot split-dot--exclude"></span>Exclude</span>
+                      <span class="split-count-pill">0</span>
+                    </div>
+                    <ul class="split-list">
+                      <li style="padding:18px 8px; text-align:center; font-size:12px; color:var(--ink-muted);">Uncheck any domain on the left to exclude it.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="modal-footer">
+            <label for="modal-filter-open" class="btn-ghost-text">Reset</label>
+            <div class="modal-footer-actions">
+              <label for="modal-filter-open" class="btn-ghost-text">Cancel</label>
+              <label for="modal-filter-open" class="btn-primary">Apply filters</label>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

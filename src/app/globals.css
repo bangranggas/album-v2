@@ -1,9 +1,108 @@
 @import "tailwindcss";
 
 /*
- * The locked area is dark while the rest of the dashboard stays light, so the
- * `dark:` variant is driven by a wrapper class instead of the operating system's
- * preference. Only elements inside a `.dark` subtree (`src/app/locked/layout.tsx`)
- * are affected, which keeps `/` exactly as it was.
+ * Global Light & Dark theme support driven by `.dark` on `<html>`,
+ * toggled by ThemeToggle and initialized pre-paint in RootLayout.
  */
 @custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Colors (DESIGN.md) */
+  --color-notion-blue: #0075de;
+  --color-notion-blue-hover: #0063bd;
+  --color-paper-warmth: #f6f5f4;
+  --color-pure-white: #ffffff;
+  --color-ink-black: #000000;
+  --color-charcoal: #111111;
+  --color-stone: #757575;
+  --color-graphite: #615d59;
+  --color-slate: #696969;
+  --color-sky-tint: #e6f3fe;
+  --color-marigold: #ffb110;
+  --color-coral: #f64932;
+  --color-saffron: #e89d01;
+  --color-vermillion: #e32d14;
+  --color-mocha: #b18164;
+  --color-signal-blue: #097fe8;
+  --color-sky-wash: #62aef0;
+  --color-midnight-ink: #02093a;
+  --color-peach-pill: #f6d5b8;
+
+  /* Typography */
+  --font-sans: var(--font-inter), "NotionInter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-source-serif), "Lyon Text", Georgia, serif;
+}
+
+:root {
+  /* Semantic Light Theme Tokens ("warm paper notebook under afternoon sun") */
+  --surface-canvas: #f6f5f4;
+  --surface-card: #ffffff;
+  --surface-subtle: #f6f5f4;
+  --surface-hover: rgba(0, 0, 0, 0.045);
+  --surface-ghost-cta: #e6f3fe;
+  --surface-ghost-cta-hover: #d6ebfd;
+  --color-cta-ghost-text: #0075de;
+  --surface-include-tint: #e6f3fe;
+  --surface-exclude-tint: rgba(246, 73, 50, 0.09);
+
+  --ink-primary: #000000;
+  --ink-strong: rgba(0, 0, 0, 0.9);
+  --ink-body: #615d59;
+  --ink-muted: #757575;
+  --ink-nav: rgba(0, 0, 0, 0.54);
+  --ink-placeholder: rgba(0, 0, 0, 0.4);
+
+  --border-hairline: rgba(0, 0, 0, 0.08);
+  --border-hairline-strong: rgba(0, 0, 0, 0.16);
+  --border-include: rgba(0, 117, 222, 0.24);
+  --border-exclude: rgba(246, 73, 50, 0.26);
+
+  --shadow-nav: 0px 0.7px 1.462px 0px rgba(0, 0, 0, 0.015), 0px 3px 9px 0px rgba(0, 0, 0, 0.03);
+  --shadow-mockup: 0px 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.dark {
+  --surface-canvas: #141417;
+  --surface-card: #1d1d22;
+  --surface-subtle: #26262c;
+  --surface-hover: rgba(255, 255, 255, 0.07);
+  --surface-ghost-cta: rgba(9, 127, 232, 0.2);
+  --surface-ghost-cta-hover: rgba(9, 127, 232, 0.32);
+  --color-cta-ghost-text: #74bfff;
+  --surface-include-tint: rgba(0, 117, 222, 0.22);
+  --surface-exclude-tint: rgba(246, 73, 50, 0.18);
+
+  --ink-primary: #f5f4f2;
+  --ink-strong: rgba(255, 255, 255, 0.92);
+  --ink-body: #b8b3ad;
+  --ink-muted: #8f8b86;
+  --ink-nav: rgba(255, 255, 255, 0.62);
+  --ink-placeholder: rgba(255, 255, 255, 0.38);
+
+  --border-hairline: rgba(255, 255, 255, 0.1);
+  --border-hairline-strong: rgba(255, 255, 255, 0.2);
+  --border-include: rgba(98, 174, 240, 0.32);
+  --border-exclude: rgba(246, 73, 50, 0.36);
+
+  --shadow-nav: 0px 1px 2px rgba(0, 0, 0, 0.25), 0px 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-mockup: 0px 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+body {
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-feature-settings: "lnum", "locl" 0;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.shadow-nav {
+  box-shadow: var(--shadow-nav);
+}
+
+.shadow-mockup {
+  box-shadow: var(--shadow-mockup);
+}

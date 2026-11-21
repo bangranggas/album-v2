@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -21,24 +20,13 @@ import {
   type LinkView,
 } from "@/lib/link-filters";
 
-/**
- * One keystroke is not one request: the free-text search is debounced, while the
- * modal, the view switch, the favorites toggle, and the clear button apply
- * immediately because each is a deliberate action.
- */
 const DEBOUNCE_MS = 250;
-
-/**
- * The Album category's pinned special value. It lives inside the modal's normal
- * `include` list so the component's returned JSON keeps its `{ include, exclude }`
- * shape; the adapter below turns it into the `albumNone` flag.
- */
 const ALBUM_NONE = "__not_in_album__";
 
 const FIELD =
-  "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-slate-100 dark:focus:ring-slate-100";
+  "rounded-lg border border-[var(--border-hairline-strong)] bg-[var(--surface-card)] px-3 py-2 text-sm text-[var(--ink-primary)] outline-none transition duration-200 placeholder:text-[var(--ink-placeholder)] focus:border-[#0075de]";
 
-const LABEL = "text-xs font-medium text-slate-600 dark:text-slate-400";
+const LABEL = "text-xs font-semibold tracking-wide text-[var(--ink-body)]";
 
 function FunnelIcon() {
   return (
@@ -129,11 +117,6 @@ const SORT_LABELS: Record<LinkSort, string> = {
   updated: "Updated",
 };
 
-/**
- * Domain options come from the page's scope-filtered list. A value that only
- * exists in a hand-typed URL is appended so the modal can still show and remove
- * it, instead of silently keeping an invisible filter.
- */
 function buildDomainOptions(
   domains: readonly { domain: string; count: number }[],
   filters: FilterValues,
@@ -156,7 +139,6 @@ function buildDomainOptions(
   return options;
 }
 
-/** The same fallback for an album id that a stale URL names after a rename/delete. */
 function buildAlbumOptions(
   albums: readonly AlbumOption[],
   filters: FilterValues,
@@ -177,15 +159,8 @@ function buildAlbumOptions(
 
 export interface LinkFiltersProps {
   domains: readonly { domain: string; count: number }[];
-  /** Every album on this page's side, for the modal's Album category. */
   albums?: readonly AlbumOption[];
   filters: FilterValues;
-  /** The light dashboard shows the lock icon; the locked page does not need it. */
-  showLockButton?: boolean;
-  /**
-   * The Album category only makes sense where links are not already inside one
-   * album: the two Links tabs. An album's own page leaves it off.
-   */
   showAlbumFilter?: boolean;
 }
 
@@ -193,7 +168,6 @@ export function LinkFilters({
   domains,
   albums = [],
   filters,
-  showLockButton = false,
   showAlbumFilter = false,
 }: LinkFiltersProps) {
   const router = useRouter();
@@ -205,11 +179,6 @@ export function LinkFilters({
   const [open, setOpen] = useState(false);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // The URL is the source of truth. Adjusting state during render is the
-  // sanctioned way to follow a changed prop (no effect, no extra render pass):
-  // adopt a value that arrived from elsewhere ("Clear filters", the back button,
-  // a shared link) but keep what the visitor is typing when it normalises to the
-  // same search.
   if (query !== seenQuery) {
     setSeenQuery(query);
 
@@ -220,16 +189,11 @@ export function LinkFilters({
 
   const navigate = useCallback(
     (next: FilterValues) => {
-      // `scroll: false` keeps the grid from jumping under the visitor.
       router.replace(buildLinksHref(next, pathname), { scroll: false });
     },
     [pathname, router],
   );
 
-  /**
-   * An immediate action must not be undone by a search that was still waiting on
-   * its debounce: cancel the pending write, then navigate.
-   */
   const navigateNow = useCallback(
     (next: FilterValues) => {
       if (searchTimer.current !== null) {
@@ -298,12 +262,6 @@ export function LinkFilters({
       const albumNone =
         showAlbumFilter && album.include.includes(ALBUM_NONE);
 
-      /*
-        Only the excluded (unchecked) values are persisted. Included values are
-        "everything that is not excluded", so a filter never goes stale when a
-        new domain or album appears — the newcomer defaults to included, which is
-        exactly what the modal shows.
-      */
       navigateNow({
         query: text.trim(),
         domains: {
@@ -337,7 +295,7 @@ export function LinkFilters({
       : filters.albums.include.length + filters.albums.exclude.length);
 
   return (
-    <div className="mb-6 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
+    <div className="mb-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
         <div className="flex w-full min-w-0 flex-1 flex-col gap-1.5 sm:min-w-56">
           <label htmlFor="link-search" className={LABEL}>
@@ -348,14 +306,27 @@ export function LinkFilters({
               event.preventDefault();
               navigateNow({ ...filters, query: text.trim(), page: 1 });
             }}
+            className="relative"
           >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.8}
+              strokeLinecap="round"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" />
+            </svg>
             <input
               id="link-search"
               type="search"
               value={text}
               placeholder="Title, url, or domain…"
               onChange={(event) => setText(event.target.value)}
-              className={`w-full ${FIELD}`}
+              className={`w-full pl-9 ${FIELD}`}
             />
           </form>
         </div>
@@ -367,12 +338,12 @@ export function LinkFilters({
             aria-haspopup="dialog"
             aria-expanded={open}
             onClick={() => setOpen(true)}
-            className={`inline-flex w-full items-center justify-center gap-2 font-medium hover:bg-slate-100 sm:w-auto sm:justify-start dark:hover:bg-slate-800 ${FIELD}`}
+            className={`inline-flex w-full items-center justify-center gap-2 font-medium hover:bg-[var(--surface-hover)] sm:w-auto sm:justify-start ${FIELD}`}
           >
             <FunnelIcon />
             Filter
             {activeFilterCount === 0 ? null : (
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-slate-900 px-1.5 text-[11px] font-semibold text-white dark:bg-slate-100 dark:text-slate-900">
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#0075de] px-1.5 text-[11px] font-semibold text-white">
                 {activeFilterCount}
               </span>
             )}
@@ -384,7 +355,7 @@ export function LinkFilters({
           <div
             role="group"
             aria-label="Sort order"
-            className="grid w-full grid-cols-2 rounded-lg border border-slate-300 bg-white p-0.5 shadow-sm sm:inline-flex sm:w-auto dark:border-slate-700 dark:bg-slate-950"
+            className="grid w-full grid-cols-2 gap-0.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-0.5 sm:inline-flex sm:w-auto"
           >
             {(["created", "updated"] as const).map((sort) => {
               const active = filters.sort === sort;
@@ -413,10 +384,10 @@ export function LinkFilters({
                       page: 1,
                     })
                   }
-                  className={`inline-flex items-center justify-center gap-1 rounded-md px-2.5 py-2 text-xs font-medium transition sm:py-1.5 ${
+                  className={`inline-flex items-center justify-center gap-1 rounded-md px-2.5 py-2 text-[13px] font-medium transition duration-200 sm:py-1.5 ${
                     active
-                      ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
-                      : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                      ? "bg-[var(--surface-card)] text-[var(--ink-primary)] ring-1 ring-[var(--border-hairline)]"
+                      : "text-[var(--ink-body)] hover:text-[var(--ink-primary)]"
                   }`}
                 >
                   {SORT_LABELS[sort]}
@@ -432,7 +403,7 @@ export function LinkFilters({
           <div
             role="group"
             aria-label="View mode"
-            className="grid w-full grid-cols-2 rounded-lg border border-slate-300 bg-white p-0.5 shadow-sm sm:inline-flex sm:w-auto dark:border-slate-700 dark:bg-slate-950"
+            className="grid w-full grid-cols-2 gap-0.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-0.5 sm:inline-flex sm:w-auto"
           >
             {(["grid", "list"] as const).map((view) => {
               const Icon = VIEW_ICONS[view];
@@ -444,10 +415,10 @@ export function LinkFilters({
                   type="button"
                   aria-pressed={active}
                   onClick={() => navigateNow({ ...filters, view })}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-2 text-xs font-medium transition sm:py-1.5 ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition duration-200 sm:py-1.5 ${
                     active
-                      ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
-                      : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                      ? "bg-[var(--surface-card)] text-[var(--ink-primary)] ring-1 ring-[var(--border-hairline)]"
+                      : "text-[var(--ink-body)] hover:text-[var(--ink-primary)]"
                   }`}
                 >
                   <Icon />
@@ -466,10 +437,10 @@ export function LinkFilters({
             onClick={() =>
               navigateNow({ ...filters, favorite: !filters.favorite, page: 1 })
             }
-            className={`inline-flex w-full items-center justify-center gap-2 font-medium sm:w-auto sm:justify-start ${FIELD} ${
+            className={`inline-flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition duration-200 sm:w-auto sm:justify-start ${
               filters.favorite
-                ? "border-amber-400 bg-amber-50 text-amber-700 dark:border-amber-500 dark:bg-amber-950 dark:text-amber-300"
-                : "hover:bg-slate-100 dark:hover:bg-slate-800"
+                ? "border-[#e89d01] bg-[#ffb110] text-[#111111]"
+                : "border-[var(--border-hairline-strong)] bg-[var(--surface-card)] text-[var(--ink-strong)] hover:bg-[var(--surface-hover)]"
             }`}
           >
             <svg
@@ -491,33 +462,10 @@ export function LinkFilters({
           <button
             type="button"
             onClick={() => navigateNow(clearLinkFilters(filters))}
-            className="w-full rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:w-auto dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            className="w-full rounded-lg px-3 py-2 text-sm font-medium text-[var(--ink-body)] transition duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] sm:w-auto"
           >
             Clear filters
           </button>
-        ) : null}
-
-        {showLockButton ? (
-          <Link
-            href="/locked"
-            aria-label="Locked domains"
-            title="Locked domains"
-            className="inline-flex h-10 w-10 items-center justify-center self-end rounded-lg border border-slate-300 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 sm:ml-auto dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.5}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M7.5 10.5V8a4.5 4.5 0 019 0v2.5" />
-              <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
-            </svg>
-          </Link>
         ) : null}
       </div>
 

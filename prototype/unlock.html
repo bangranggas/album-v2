@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passcode — Link Collector (Design Prototype)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <input type="checkbox" id="theme-dark" class="css-toggle-input" />
+
+  <div class="app-shell">
+    <div class="proto-strip" aria-label="Prototype navigation">
+      <span><strong>Pure HTML + CSS Prototype</strong> · Design System: Midnight Ink Island</span>
+      <nav class="proto-strip-links">
+        <a href="index.html" class="proto-chip">Links (/)</a>
+        <a href="albums.html" class="proto-chip">Albums (?tab=albums)</a>
+        <a href="album-detail.html" class="proto-chip">Album Detail</a>
+        <a href="locked.html" class="proto-chip">Locked Vault (/locked)</a>
+        <a href="unlock.html" class="proto-chip is-current">Unlock (/locked/unlock)</a>
+        <a href="docs.html" class="proto-chip">Docs (/docs)</a>
+        <a href="login.html" class="proto-chip">Sign In (/login)</a>
+        <label for="theme-dark" class="theme-toggle-btn" title="Toggle Dark Mode">
+          <span class="theme-label-dark">Dark</span>
+          <span class="theme-label-light">Light</span>
+        </label>
+      </nav>
+    </div>
+
+    <main class="auth-shell">
+      <div class="auth-card midnight-island" style="margin-bottom:0; max-width:440px;">
+        <span class="midnight-eyebrow">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.5 10.5V8a4.5 4.5 0 019 0v2.5" />
+            <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
+          </svg>
+          Locked Area
+        </span>
+
+        <h1 style="margin:14px 0 0; font-size:26px; font-weight:700; letter-spacing:-0.025em; color:#fff;">
+          Enter the passcode
+        </h1>
+        <p style="margin:8px 0 0; font-family:var(--font-lyon-text); font-size:16px; line-height:1.5; color:rgba(255,255,255,0.75);">
+          Hidden links stay off the public shelf until unlocked. Access lasts one hour or until you lock it again.
+        </p>
+
+        <form action="locked.html" style="margin-top:20px; display:flex; flex-direction:column; gap:12px;">
+          <label class="form-field">
+            <span class="field-label" style="color:rgba(255,255,255,0.8);">Passcode</span>
+            <input type="password" class="midnight-input" placeholder="Enter LOCKED_PASSCODE" required />
+          </label>
+          <button type="submit" class="btn-primary" style="width:100%; padding:10px 16px;">Unlock vault</button>
+        </form>
+
+        <div style="margin-top:20px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.12);">
+          <a href="index.html" class="btn-midnight-ghost" style="width:100%; justify-content:center;">← Back to All links</a>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
