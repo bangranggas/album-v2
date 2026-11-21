@@ -27,6 +27,9 @@ const nextConfig: NextConfig = {
     root: dirname(fileURLToPath(import.meta.url)),
   },
   allowedDevOrigins: ALLOWED_DEV_ORIGINS,
+  experimental: {
+    agentUpgrade: "security",
+  },
 };
 
 export default nextConfig;
