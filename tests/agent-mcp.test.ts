@@ -13,7 +13,7 @@ type FetchCall = {
 
 async function setupClient(
   handler: (call: FetchCall) => { status: number; body: unknown },
-  env: Record<string, string> = {
+  env: Record<string, string | undefined> = {
     LC_BASE_URL: "https://links.example.app/",
     LC_AGENT_KEY: "secret-agent-key",
   },

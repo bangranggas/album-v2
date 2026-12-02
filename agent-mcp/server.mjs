@@ -153,6 +153,7 @@ const spaceSchema = z
 /**
  * Creates a configured Link Collector `McpServer` instance.
  * Dependencies (`env`, `fetchImpl`) are injectable for unit testing.
+ * @param {{ env?: Record<string, string | undefined>; fetchImpl?: typeof globalThis.fetch }} [options]
  */
 export function createLinkCollectorMcpServer({
   env = process.env,
