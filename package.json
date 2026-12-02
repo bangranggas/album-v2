@@ -15,10 +15,12 @@
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "db:seed": "node scripts/seed-dummy.cjs",
-    "db:seed:reset": "node scripts/seed-dummy.cjs --reset"
+    "db:seed:reset": "node scripts/seed-dummy.cjs --reset",
+    "mcp": "node agent-mcp/server.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "drizzle-orm": "^0.45.4",
     "next": "^16.4.6",
     "react": "^19.3.1",

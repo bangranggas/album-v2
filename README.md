@@ -537,6 +537,24 @@ It never prints a secret.
 folder, set `LC_BASE_URL` (your deployment URL) and `LC_AGENT_KEY` (= `AGENT_API_KEY`) in its
 environment, and make sure `python3` is available. Try it: `python lc.py search --limit 3`.
 
+**Using the MCP server instead (optional):** `agent-mcp/server.mjs` exposes the same 8 actions
+(`search_links`, `show_link`, `add_link`, `edit_link`, `delete_link`, `list_albums`,
+`create_album`, `file_links_to_album`) over stdio using `@modelcontextprotocol/sdk`. Copy and paste
+this prompt into your MCP-capable agent to configure it:
+
+```text
+Configure the "link-collector" MCP server in your MCP config using stdio transport:
+
+- command: node
+- args: ["<ABSOLUTE_PATH_TO_REPO>/agent-mcp/server.mjs"]
+- env:
+  - LC_BASE_URL: http://localhost:4200
+  - LC_AGENT_KEY: <the value of AGENT_API_KEY>
+
+Once configured, verify it by calling "list_albums" or "search_links" (with limit: 3).
+Remember: stay in the public space by default, never store my private-space passcode, and always ask for confirmation before passing a delete token.
+```
+
 > **Known gap, out of scope here:** `GET /api/links` (the userscript's read endpoint) still returns
 > private links to anyone holding `SECRET_KEY`. It was left untouched so the installed userscript
 > and PWA keep working; closing it is a separate task.

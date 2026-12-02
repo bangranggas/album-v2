@@ -113,6 +113,41 @@ export function HermesGuide({ baseUrl }: { baseUrl: string }) {
         <p>It needs Python 3 and nothing else: there is nothing to install.</p>
       </Section>
 
+      <Section title="1b. Or use the MCP Server (copy-pasteable prompt)">
+        <p>
+          Prefer MCP instead of the Python skill (for example in Claude Desktop, Cursor, OpenCode,
+          or any MCP-capable agent)? Run{" "}
+          <code className="rounded border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-xs">
+            agent-mcp/server.mjs
+          </code>{" "}
+          over stdio. Copy and paste this prompt to your agent so it sets up the MCP config for
+          you:
+        </p>
+        <Code>{`Configure the "link-collector" MCP server in your MCP config using stdio transport:
+
+- command: node
+- args: ["<ABSOLUTE_PATH_TO_REPO>/agent-mcp/server.mjs"]
+- env:
+  - LC_BASE_URL: ${baseUrl}
+  - LC_AGENT_KEY: <the value of AGENT_API_KEY>
+
+Once configured, verify it by calling the "list_albums" or "search_links" tool (with limit: 3).
+Remember the rules: stay in the public space by default, never store my private-space passcode, and always ask for confirmation before passing a delete token.`}</Code>
+        <p>Raw JSON snippet if you prefer editing your MCP config file directly:</p>
+        <Code>{`{
+  "mcpServers": {
+    "link-collector": {
+      "command": "node",
+      "args": ["<ABSOLUTE_PATH_TO_REPO>/agent-mcp/server.mjs"],
+      "env": {
+        "LC_BASE_URL": "${baseUrl}",
+        "LC_AGENT_KEY": "<the value of AGENT_API_KEY>"
+      }
+    }
+  }
+}`}</Code>
+      </Section>
+
       <section>
         <h2 className="mb-3 text-[19px] font-bold tracking-tight text-[var(--ink-primary)]">
           2. Things you can ask Hermes

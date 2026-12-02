@@ -62,6 +62,8 @@ describe("HermesGuide", () => {
 
     for (const part of [
       "agent-skill/link-collector",
+      "agent-mcp/server.mjs",
+      "mcpServers",
       "LC_AGENT_KEY",
       "python lc.py search",
       "--no-album",
